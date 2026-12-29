@@ -23,8 +23,10 @@ Workers Static Assets で SPA を same-origin 配信する。
 
 一覧は [hosting.md](./hosting.md) の表どおり。運用で触るのは主に:
 
-- `JEV_API_KEY` — `wrangler secret put JEV_API_KEY --env production`。
-  未設定では Jev 評価は fail-closed(投稿は pending のまま settle)。
+- 判断評価は Workers AI の Clef 2(`AI` binding)。API キーは不要。
+  `JEV_API_KEY` は binding の無い local の dev gateway だけが使う。
+- ops ログの `jev-decision` が `http-410` ならモデル廃止、`http-402` なら
+  Workers AI の無料枠(10,000 neurons/日)切れ。
 - `JEV_DAILY_ATTEMPT_CAP` / `GENERATION_DAILY_ATTEMPTS` — 下の予算節。
 - `ALLOWED_ORIGINS` — CORS 許可オリジン。same-origin 配信では不要。
 
@@ -38,10 +40,10 @@ ControlPlane が UTC 日バケットで予約/消費を数える。
 
 | 予算 | env | 単位 |
 | --- | --- | --- |
-| Jev 評価 | `JEV_DAILY_ATTEMPT_CAP` | attempt/日(送信済み消費) |
+| 判断評価(Clef 2) | `JEV_DAILY_ATTEMPT_CAP` | attempt/日(送信済み消費) |
 | 生成(選択肢+エンディング) | `GENERATION_DAILY_ATTEMPTS` | attempt/日 |
 
-cap 到達時の挙動: Jev は post が pending のまま settle(noContest 側へ)、
+cap 到達時の挙動: 判断評価は post が pending のまま settle(noContest 側へ)、
 生成は "generation-spent/denied" で静かに落ちる(テンプレのまま続行)。
 ゲームは止まらない。送信用 grant はクラッシュ後も消費扱い — 使いすぎ
 より二重送信を避ける設計。

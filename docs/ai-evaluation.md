@@ -11,6 +11,9 @@ prompt・model・context 組み立て・response schema を変更したときに
 JEV_API_KEY=... bun run eval:jev -- --suite ja-v1 --max-attempts 60 --out <manifest.json>
 ```
 
+本番と同じ Clef 2 を評価するときは `JEV_API_KEY` の代わりに
+`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を渡す。
+
 - `--suite <name>`: `tests/jev-evals/<name>.json` を読む。
 - `--max-attempts <n>`: 必須。その日・その session の attempt 上限(quota)として使う。
 - `--out <path>`: 必須。manifest JSON の出力先(親ディレクトリは自動作成)。

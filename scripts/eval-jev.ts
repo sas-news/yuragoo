@@ -1,11 +1,13 @@
 // CLI for the Japanese JEV behavior-evaluation gate. Reads a suite from
 // tests/jev-evals/<name>.json, drives it through the live provider when
-// JEV_API_KEY is set, and always writes a verdict manifest to --out.
+// JEV_API_KEY is set, and always writes a verdict manifest to --out. With
+// CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID it scores Clef (production).
 // Exit codes: 0 pass, 1 fail (or usage error), 2 blocked (no API key).
 // Never prints the key, request bodies or case text.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+  clefUpstreamFetch,
   defaultSleep,
   InMemoryAttemptQuota,
   JevDecisionProvider,
@@ -53,6 +55,23 @@ const fnv1a = (text: string): string => {
   return h.toString(16).padStart(8, "0");
 };
 
+// The Workers AI binding's run(), over REST.
+const restAi = (accountId: string, token: string) => ({
+  run: async (model: string, input: Record<string, unknown>): Promise<unknown> => {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
+      {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: JSON.stringify(input),
+      },
+    );
+    const json = (await res.json()) as { result?: unknown; errors?: unknown };
+    if (!res.ok) throw new Error(JSON.stringify(json.errors));
+    return json.result;
+  },
+});
+
 const main = async (): Promise<number> => {
   const opts = args(Bun.argv.slice(2));
   const suiteName = opts.get("suite") ?? die("--suite is required");
@@ -66,7 +85,10 @@ const main = async (): Promise<number> => {
   }
   const suitePath = join("tests", "jev-evals", `${suiteName}.json`);
   const suite = parseEvalSuite(JSON.parse(readFileSync(suitePath, "utf8")));
-  const apiKey = process.env.JEV_API_KEY?.trim() ?? "";
+  const cfToken = process.env.CLOUDFLARE_API_TOKEN?.trim() ?? "";
+  const cfAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
+  const clef = cfToken !== "" && cfAccount !== "";
+  const apiKey = clef ? "workers-ai" : (process.env.JEV_API_KEY?.trim() ?? "");
   const day = new Date().toISOString().slice(0, 10);
   const provider =
     apiKey === ""
@@ -79,7 +101,9 @@ const main = async (): Promise<number> => {
             perSessionAttemptCap: maxAttempts,
           }),
           timeoutMs,
-          fetch: jevOutboundFetch,
+          fetch: clef
+            ? (clefUpstreamFetch(restAi(cfAccount, cfToken)) as typeof fetch)
+            : jevOutboundFetch,
           nowMs: Date.now,
           sleep: defaultSleep,
         });

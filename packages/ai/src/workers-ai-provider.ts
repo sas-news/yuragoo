@@ -1,6 +1,6 @@
 // Generative providers (Task 25). Exactly one real upstream exists —
-// the Workers AI binding (@cf/qwen/qwen3-30b-a3b-fp8 per plan ref G1:
-// temperature 0.6, max_tokens 2048, stream=false, JSON-schema output).
+// the Workers AI binding (CHOICE_MODEL: temperature 0.6, 2048 output
+// tokens, thinking off, stream=false, JSON-schema output).
 // LOCAL/dev/test NEVER call it: HttpGenerativeProvider posts the same
 // input shape to a fixture URL (GENERATION_UPSTREAM_URL seam, mirroring
 // JEV_UPSTREAM_URL), and MockGenerativeProvider is the deterministic
@@ -12,27 +12,37 @@ import {
   type GenerativeProvider,
 } from "./generative-provider";
 
-export const CHOICE_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
+// Workers AI retires models: a retired id fails EVERY call with 410 / code
+// 5028 (qwen3-30b-a3b-fp8 went on 2026-11-20). Swapping it means re-checking
+// the reply envelope and the thinking switch below, not just the id.
+export const CHOICE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 // The Workers AI call shape (shared by the binding impl and the fixture
 // HTTP impl so the e2e stand-in emulates env.AI.run faithfully).
 const modelInput = (request: GenerationRequest): Record<string, unknown> => ({
   messages: [{ role: "user", content: request.prompt }],
-  // 2048: if /no_think misses, a Qwen3 thinking trace alone can eat 1k
-  // and truncate the JSON mid-stream.
-  max_tokens: 2048,
+  max_completion_tokens: 2048,
+  // A thinking trace would eat the token budget and the caller's deadline.
+  chat_template_kwargs: { enable_thinking: false },
   temperature: 0.6,
   stream: false,
   response_format: { type: "json_schema", json_schema: request.jsonSchema },
 });
 
-// Workers AI wraps model output in `response` (a parsed object when a
-// schema was supplied, text otherwise). Anything else passes through so
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object";
+
+// Two reply envelopes exist: OpenAI-style chat completions
+// ({choices: [{message: {content}}]}, the current model) and the older
+// {response} wrap (the fixtures). A bare {choices: ["label"]} payload has
+// no message, so it passes through like anything else unrecognized and
 // the parser downstream decides.
-const unwrap = (result: unknown): unknown =>
-  result !== null && typeof result === "object" && "response" in result
-    ? (result as { response: unknown }).response
-    : result;
+const unwrap = (result: unknown): unknown => {
+  if (!isRecord(result)) return result;
+  if ("response" in result) return result.response;
+  const first: unknown = Array.isArray(result.choices) ? result.choices[0] : undefined;
+  return isRecord(first) && isRecord(first.message) ? first.message.content : result;
+};
 
 // The narrow slice of the env.AI binding this provider uses.
 export interface WorkersAiRun {

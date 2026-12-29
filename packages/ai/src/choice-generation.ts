@@ -21,9 +21,6 @@ export const buildChoicePrompt = (
 ): string => {
   if (language === "en") {
     return [
-      // /no_think suppresses Qwen3's reasoning trace: the think block eats
-      // the token budget, delays the answer and can truncate the JSON.
-      "/no_think",
       'You are the choice generator for the party game "Yuragoo!".',
       'Each player is a participant inside the scenario and picks "what I\'d do". Invent concrete action choices for them.',
       "",
@@ -44,9 +41,6 @@ export const buildChoicePrompt = (
     ].join("\n");
   }
   return [
-    // /no_think suppresses Qwen3's reasoning trace: the think block eats
-    // the token budget, delays the answer and can truncate the JSON.
-    "/no_think",
     "あなたはパーティーゲーム「ゆらぐー！」の選択肢ジェネレーターです。",
     "プレイヤーはシナリオの状況に置かれた当事者です。それぞれが「自分ならこうする」と選ぶ、具体的な行動の選択肢を考えてください。",
     "",

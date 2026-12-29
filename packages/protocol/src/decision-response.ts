@@ -87,7 +87,7 @@ export const parseJevDecisionResponse = (
   const mood = parseMoodAnswer(parsed.data.answers.mood);
   return {
     revision: envelope.revision,
-    model: "jev-1.13.0",
+    model: parsed.data.model,
     selectedChoiceId: selected.data,
     confidence: answer.confidence,
     distribution,

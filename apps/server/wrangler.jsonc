@@ -34,7 +34,7 @@
       "routes": [{ "pattern": "yuragoo.sasnews.dev", "custom_domain": true }],
       "vars": {
         "APP_ENV": "production",
-        "ALLOWED_ORIGINS": "https://yuragoo.sasnews.dev,https://yuragoo-server.sasshinbun0655.workers.dev",
+        "ALLOWED_ORIGINS": "https://yuragoo.sasnews.dev,https://yuragoo-server.sasnews.workers.dev",
         "DISCORD_CLIENT_ID": "1553394215029968926",
         "DISCORD_ORIGINS": ".discordsays.com",
         "JEV_DAILY_ATTEMPT_CAP": "120",
@@ -64,7 +64,7 @@
       "ai": { "binding": "AI" },
       "vars": {
         "APP_ENV": "production",
-        "ALLOWED_ORIGINS": "https://yuragoo-staging.sasshinbun0655.workers.dev",
+        "ALLOWED_ORIGINS": "https://yuragoo-staging.sasnews.workers.dev",
         "DISCORD_CLIENT_ID": "1553394215029968926",
         "DISCORD_ORIGINS": ".discordsays.com",
         "JEV_DAILY_ATTEMPT_CAP": "120",

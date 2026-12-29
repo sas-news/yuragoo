@@ -3,7 +3,9 @@
 // the mood vocabulary both sides of the contract must agree on.
 import { z } from "zod";
 
-export const jevModelSchema = z.literal("jev-1.13.0");
+// clef-2 answers in the same shape (production); jev-1.13.0 stays for the
+// local gateway and fixtures.
+export const jevModelSchema = z.enum(["jev-1.13.0", "clef-2"]);
 export type JevModel = z.infer<typeof jevModelSchema>;
 
 // The creature's mood vocabulary (Task 43): Jev answers a SECOND choice

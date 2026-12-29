@@ -9,7 +9,7 @@
 // recovery suppresses to "failed" and consumes — the upstream call may
 // have happened, so it is never re-sent. `release` is only invoked when
 // the send provably never became durable.
-import { JEV_ENDPOINT, jevOutboundFetch } from "@yuragoo/ai";
+import { clefUpstreamFetch, JEV_ENDPOINT, jevOutboundFetch } from "@yuragoo/ai";
 import { CONTROL_PLANE_NAME } from "../control/ControlPlane";
 import type { ServerBindings } from "../config";
 import {
@@ -69,10 +69,15 @@ export const resolveJobDeps = (env: ServerBindings): DecisionJobDeps => {
   const ns = env.CONTROL_PLANE;
   const envControl = ns === undefined ? null : ns.get(ns.idFromName(CONTROL_PLANE_NAME));
   const envUrl = env.JEV_UPSTREAM_URL?.trim() ?? "";
+  // Deployed envs carry the Workers AI binding -> Clef, which needs no key
+  // (the placeholder only satisfies the fail-closed key check). Local/test
+  // have no binding and keep the HTTP upstream.
+  const clef = env.AI !== undefined && envUrl === "" ? clefUpstreamFetch(env.AI) : null;
   return {
     control: injectedDeps?.control !== undefined ? injectedDeps.control : envControl,
-    apiKey: injectedDeps?.apiKey ?? env.JEV_API_KEY?.trim() ?? "",
-    fetch: injectedDeps?.fetch ?? jevOutboundFetch,
+    apiKey:
+      injectedDeps?.apiKey ?? (clef === null ? (env.JEV_API_KEY?.trim() ?? "") : "workers-ai"),
+    fetch: injectedDeps?.fetch ?? clef ?? jevOutboundFetch,
     url: injectedDeps?.url ?? (envUrl === "" ? JEV_ENDPOINT : envUrl),
     nowMs: injectedDeps?.nowMs ?? (() => Date.now()),
   };

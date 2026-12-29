@@ -5,6 +5,7 @@ import {
   createDecisionEnvelope,
   type DecisionResult,
   type DecisionState,
+  jevModelSchema,
   parseDecisionRevision,
 } from "@yuragoo/protocol";
 import type { EvalCase, EvalSuite } from "./eval-contract";
@@ -36,7 +37,7 @@ export interface EvalManifest {
 // Directional assertions only: no probability is pinned to an exact value.
 export const evaluateRun = (c: EvalCase, result: DecisionResult): readonly string[] => {
   const violations: string[] = [];
-  if (result.model !== "jev-1.13.0") violations.push("model:unexpected");
+  if (!jevModelSchema.safeParse(result.model).success) violations.push("model:unexpected");
   const p = new Map(result.distribution.map((d) => [String(d.choiceId), d.probability]));
   const top = c.expect.top;
   const maxP = Math.max(0, ...result.distribution.map((d) => d.probability));
