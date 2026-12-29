@@ -26,7 +26,12 @@ export function ScenarioStrip({ children }: { readonly children: ReactNode }) {
 
   if (!truncated) {
     return (
-      <div ref={setEl} className={arena.scenarioStrip} data-testid="scenario-strip">
+      <div
+        ref={setEl}
+        className={arena.scenarioStrip}
+        data-testid="scenario-strip"
+        data-avoid="chrome"
+      >
         {children}
       </div>
     );
@@ -37,6 +42,7 @@ export function ScenarioStrip({ children }: { readonly children: ReactNode }) {
       ref={setEl}
       className={arena.scenarioStrip}
       data-testid="scenario-strip"
+      data-avoid="chrome"
       data-open={open || undefined}
       aria-expanded={open}
       title={open ? t("たたむ") : t("全文を表示")}

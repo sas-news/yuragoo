@@ -82,6 +82,7 @@ export interface CreatureRuntime {
   extractBodySummary(): BodySummary;
   readLayoutSummary(): SceneLayoutSummary;
   readPoseSummary(): PoseRenderSummary;
+  setAttractorPosts(points: readonly Vec2[] | null): void;
   // One rendered frame as a PNG Blob for story panels; null when destroyed/unencodable.
   extractImage(): Promise<Blob | null>;
   destroy(): void;
@@ -169,8 +170,7 @@ export async function mountCreatureScene(
     const canvas = app.canvas as CreatureCanvasHandle;
     canvas.setAttribute("aria-hidden", "true");
     host.appendChild(canvas);
-    let lastWidth = app.screen.width,
-      lastHeight = app.screen.height;
+    let { width: lastWidth, height: lastHeight } = app.screen;
     const onTick = (ticker: Ticker): void => {
       const { width, height } = app.screen;
       if (width !== lastWidth || height !== lastHeight) {
@@ -192,12 +192,12 @@ export async function mountCreatureScene(
       setVisualState: (state: StageVisualState) => scene.setVisualState(state),
       setPresentation: (presentation: CreaturePresentation) => scene.setPresentation(presentation),
       readPoseSummary: () => scene.readPoseSummary(),
+      setAttractorPosts: (points) => scene.setPosts(points),
       extractImage: () => (runtimeDestroyed ? Promise.resolve(null) : extractFrameBlob(app)),
       extractBodySummary: () => {
         app.render();
         const bodyMesh = scene.body.view;
-        // no-batch geometries only rasterize when the stage is the extract target;
-        // the frame restricts the readback to the body's screen-space bounds.
+        // no-batch geometries only rasterize with the stage as target; frame = body bounds.
         const out = app.renderer.extract.pixels({
           target: app.stage,
           frame: bodyMesh.getBounds().rectangle,

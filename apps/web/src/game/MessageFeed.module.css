@@ -12,8 +12,10 @@
   flex-direction: column;
   gap: 5px;
   margin: 0;
-  padding: 4px;
+  padding: 16px 4px 4px;
   list-style: none;
+  /* Older rows fade out under the top edge instead of being cut in half. */
+  mask-image: linear-gradient(to bottom, transparent, black 16px);
   max-block-size: 170px;
   overflow-y: auto;
 }

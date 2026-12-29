@@ -19,9 +19,14 @@
 
 .lead {
   margin: 0;
-  max-inline-size: 30em;
+  max-inline-size: 36em;
   color: var(--ink-muted);
-  font-size: 16px;
+  font-size: clamp(13px, 4vw, 16px);
+  /* Break only after punctuation: one line on a desktop, two on a phone,
+     never in the middle of a word. */
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* Intro video: collapsed by default — click-to-expand keeps the landing

@@ -96,12 +96,16 @@
   }
 }
 
-/* Extreme-zoom band (≈200% at a 360px viewport): the assignee keeps its
-   first line while the field/label takes a full second line. */
-@media (max-width: 299px) {
+/* Phones: the assignee keeps the first line, the field takes a full second
+   line — side by side only six characters of a choice were visible. */
+@media (max-width: 480px) {
   .choiceRow,
   .choiceRowOrphan {
     flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .assignee {
+    flex-grow: 1;
   }
   .choiceInput,
   .choiceRead {

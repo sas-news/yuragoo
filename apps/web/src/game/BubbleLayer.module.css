@@ -124,6 +124,24 @@
   }
 }
 
+/* Low desktop windows (laptops, Discord's panel): six seats leave less room. */
+@media (max-height: 720px) {
+  .bubble {
+    padding: 11px 16px;
+    font-size: 17px;
+    max-inline-size: 270px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bubble {
+    padding: 10px 14px;
+    font-size: 16px;
+    min-inline-size: 72px;
+    max-inline-size: min(230px, 62%);
+  }
+}
+
 /* PIP tier (Discord pop-out): bubbles shrink with the seats — a 20px
    bubble line on a 300px window would cover the whole creature. */
 @media (max-width: 460px), (max-height: 480px) {
@@ -131,6 +149,6 @@
     padding: 6px 10px;
     font-size: 13px;
     min-inline-size: 60px;
-    max-inline-size: 72%;
+    max-inline-size: min(200px, 60%);
   }
 }

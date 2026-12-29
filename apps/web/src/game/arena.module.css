@@ -126,6 +126,13 @@ button.scenarioStrip:focus-visible {
   }
 }
 
+/* Landscape phones: stay left of the top seat in the middle. */
+@media (min-width: 641px) and (max-height: 480px) {
+  .scenarioStrip {
+    max-inline-size: 32%;
+  }
+}
+
 /* Same compact when Discord's layout event says pip — the iframe may not
    have resized yet when the mode flips (Task 48). */
 :global(html[data-pip]) .feedWrap {
@@ -146,8 +153,7 @@ button.scenarioStrip:focus-visible {
 .feedWrap {
   position: absolute;
   inset-block-end: 10px;
-  inset-inline-start: 10px;
-  inline-size: min(340px, 46%);
+  inset-inline-start: 10px; /* width: FeedCorner */
 }
 
 /* Task 40 results reveal: a translucent veil with one line of suspense,

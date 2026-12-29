@@ -189,10 +189,19 @@
   position: relative;
   inline-size: min(430px, 100%);
   max-block-size: calc(100dvh - 32px);
-  overflow-y: auto;
   box-sizing: border-box;
-  padding: 24px 26px;
+  display: flex;
   filter: drop-shadow(4px 4px 0 rgb(23 118 99 / 0.18));
+}
+
+/* The contents scroll INSIDE the plate; scrolling the panel itself carried
+   the chamfered background away with the text. */
+.panelScroll {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 3px;
+  padding: 21px 23px;
+  overflow-y: auto;
 }
 
 .panel::before {

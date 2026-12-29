@@ -1,9 +1,6 @@
-// Pure speech-bubble geometry: bubbles anchor on the INWARD side of the
-// seat chip — between the chip and the creature, never covering the seat.
-// `bubbleAnchor` pushes the bubble center radially inward past the chip
-// rim, clamps the box inside the arena, and slides tangentially around
-// blockers. `tailFor` aims the rim spike at the chip but stops short.
-// `chamferedBubblePath` emits rect+spike as one path -> uniform outline.
+// Pure speech-bubble geometry. `tailFor` aims the rim spike at the seat
+// chip but stops short; `chamferedBubblePath` emits rect + spike as one
+// path -> uniform outline. Where the bubble goes is bubblePlace's job.
 
 export interface Pt {
   readonly x: number;
@@ -24,30 +21,12 @@ export type Edge = "top" | "right" | "bottom" | "left";
 export const BUBBLE_CUT = 14;
 export const TAIL_DEPTH = 20;
 export const TAIL_SPREAD = 16;
-// Clearance between the chip's rim and the bubble's seat-facing rim — the
-// tail spike spans most of it.
-export const SEAT_GAP = 26;
 export const ARENA_MARGIN = 10;
 const TAIL_CLEARANCE = 6; // the spike tip stops this far short of the chip
 const EPS = 0.001;
 
 export const clamp = (v: number, lo: number, hi: number): number =>
   Math.min(Math.max(v, lo), Math.max(lo, hi));
-
-// Distance from a (2hx x 2hy) box center to its rim along unit (ux, uy).
-export const rim = (hx: number, hy: number, ux: number, uy: number): number =>
-  Math.min(
-    Math.abs(ux) > EPS ? hx / Math.abs(ux) : Number.POSITIVE_INFINITY,
-    Math.abs(uy) > EPS ? hy / Math.abs(uy) : Number.POSITIVE_INFINITY,
-  );
-
-// Unit vector arena-center -> seat (the outward radial). Fallback: up.
-export const outwardFrom = (seat: Pt, center: Pt): Pt => {
-  const len = Math.hypot(seat.x - center.x, seat.y - center.y);
-  return len > EPS
-    ? { x: (seat.x - center.x) / len, y: (seat.y - center.y) / len }
-    : { x: 0, y: -1 };
-};
 
 export const boxAt = (c: Pt, s: Size): Rect => ({
   x: c.x - s.w / 2,
@@ -61,69 +40,6 @@ export const growRect = (r: Rect, m: number): Rect => ({
   w: r.w + 2 * m,
   h: r.h + 2 * m,
 });
-
-const overlaps = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-// Center for a bubble hugging the INWARD side of its chip — between the
-// seat and the creature. `obstacles` are the other chips' boxes (layer px)
-// the bubble must also clear.
-export const bubbleAnchor = (
-  seat: Pt,
-  center: Pt,
-  bubble: Size,
-  chip: Size,
-  arena: Size,
-  obstacles: readonly Rect[] = [],
-): Pt => {
-  const u = outwardFrom(seat, center);
-  const hx = bubble.w / 2;
-  const hy = bubble.h / 2;
-  const reach = rim(chip.w / 2, chip.h / 2, u.x, u.y) + SEAT_GAP + rim(hx, hy, u.x, u.y);
-  const cx0 = clamp(seat.x - u.x * reach, hx + ARENA_MARGIN, arena.w - hx - ARENA_MARGIN);
-  const cy0 = clamp(seat.y - u.y * reach, hy + ARENA_MARGIN, arena.h - hy - ARENA_MARGIN);
-  // The own chip grown by ~3/4 of the gap so the tail keeps breathing room;
-  // other chips only need a small clearance.
-  const blockers = [
-    growRect(boxAt(seat, chip), SEAT_GAP * 0.75),
-    ...obstacles.map((o) => growRect(o, 6)),
-  ];
-  const clear = (c: Pt): boolean => blockers.every((b) => !overlaps(boxAt(c, bubble), b));
-  if (clear({ x: cx0, y: cy0 })) return { x: cx0, y: cy0 };
-
-  // Slide along the tangent (perpendicular to the dominant radial axis) to
-  // the nearest flush position that clears every blocker.
-  const flush = (axis: "x" | "y"): number[] => {
-    const out: number[] = [];
-    for (const b of blockers) {
-      if (axis === "x" && cy0 + hy > b.y && cy0 - hy < b.y + b.h)
-        out.push(b.x - hx, b.x + b.w + hx);
-      if (axis === "y" && cx0 + hx > b.x && cx0 - hx < b.x + b.w)
-        out.push(b.y - hy, b.y + b.h + hy);
-    }
-    return out;
-  };
-  const pick = (axis: "x" | "y", dir: number): number | null => {
-    const lo = (axis === "x" ? hx : hy) + ARENA_MARGIN;
-    const hi = (axis === "x" ? arena.w - hx : arena.h - hy) - ARENA_MARGIN;
-    const from = axis === "x" ? cx0 : cy0;
-    const cands = flush(axis)
-      .map((v) => clamp(v, lo, hi))
-      .filter((v) => clear(axis === "x" ? { x: v, y: cy0 } : { x: cx0, y: v }));
-    cands.sort((a, b) => Math.abs(a - from) - Math.abs(b - from) || (dir >= 0 ? b - a : a - b));
-    return cands[0] ?? null;
-  };
-
-  const axis = Math.abs(u.x) >= Math.abs(u.y) ? "y" : "x";
-  const first = pick(axis, axis === "x" ? u.x : u.y);
-  if (first !== null) return axis === "x" ? { x: first, y: cy0 } : { x: cx0, y: first };
-  const other = pick(axis === "x" ? "y" : "x", axis === "x" ? u.y : u.x);
-  return other === null
-    ? { x: cx0, y: cy0 }
-    : axis === "x"
-      ? { x: cx0, y: other }
-      : { x: other, y: cy0 };
-};
 
 export interface Tail {
   readonly edge: Edge;

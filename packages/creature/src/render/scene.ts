@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js";
-import { normalizeAttractions, type AttractionSample } from "../attraction";
+import { normalizeAttractions, type AttractionSample, type Vec2 } from "../attraction";
 import { createPoseSimulation, type PoseSimulation, type PoseSnapshot } from "../pose";
 import { createActorRig, type ActorFrame } from "./actor";
 import { createAttractorLayer } from "./attractors";
@@ -45,6 +45,7 @@ export interface CreatureScene {
   setPresentation(presentation: CreaturePresentation): void;
   readPoseSummary(): PoseRenderSummary;
   layout(width: number, height: number): void;
+  setPosts(stagePoints: readonly Vec2[] | null): void;
   destroy(): void;
 }
 
@@ -219,6 +220,10 @@ export function createCreatureScene(onBufferUpdate: () => void): CreatureScene {
     setPresentation,
     readPoseSummary,
     layout,
+    setPosts: (points) =>
+      layer.setPosts(
+        points?.map((p) => ({ x: p.x - stageWidth / 2, y: p.y - stageHeight / 2 })) ?? null,
+      ),
     destroy,
   };
 }

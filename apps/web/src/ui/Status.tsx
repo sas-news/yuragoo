@@ -12,7 +12,13 @@ export interface StatusProps {
 
 export function Status({ text, className, testId }: StatusProps) {
   return (
-    <span role="status" aria-atomic="true" className={className} data-testid={testId}>
+    <span
+      role="status"
+      aria-atomic="true"
+      className={className}
+      data-testid={testId}
+      data-avoid="chrome"
+    >
       {text}
     </span>
   );

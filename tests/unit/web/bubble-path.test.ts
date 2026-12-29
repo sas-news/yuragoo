@@ -1,25 +1,20 @@
-// Task 13e: pure bubble-geometry invariants — inward seat anchoring (the
-// bubble sits between its chip and the creature), arena clamping
-// (tangential slide, no seat special cases), tail spikes that stop short
-// of the chip, and a well-formed chamfered path. Coordinates mirror
-// BubbleLayer: anchor/tail math in layer px, tailFor inputs are box-local.
+// Pure bubble-geometry invariants: tail spikes that aim at the seat and
+// stop short of the chip, and a well-formed chamfered path. tailFor inputs
+// are box-local. Placement is covered by bubble-place.test.ts.
 import { describe, expect, test } from "bun:test";
 import {
-  bubbleAnchor,
   boxAt,
   chamferedBubblePath,
-  growRect,
-  outwardFrom,
   spikePath,
   tailFor,
 } from "../../../apps/web/src/game/bubblePath";
 import type { Pt, Rect } from "../../../apps/web/src/game/bubblePath";
-import { CHIP_SIZE } from "../../../apps/web/src/game/seats";
+import { placeBubble } from "../../../apps/web/src/game/bubblePlace";
 
+const CHIP_SIZE = { w: 112, h: 160 };
+const NOWHERE: Rect = { x: -10, y: -10, w: 0, h: 0 };
 const ARENA = { w: 1000, h: 500 };
-const CENTER: Pt = { x: 500, y: 250 };
 const BUBBLE = { w: 200, h: 60 };
-const MARGIN = 10;
 
 // A four-seat ring like /dev/game: top / right / bottom / left.
 const SEATS = {
@@ -29,68 +24,24 @@ const SEATS = {
   left: { x: 80, y: 250 },
 } satisfies Record<string, Pt>;
 
-const chipRect = (seat: Pt): Rect => boxAt(seat, CHIP_SIZE);
-const overlap = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-const place = (seat: Pt, others: readonly Pt[] = []): Rect => {
-  const c = bubbleAnchor(seat, CENTER, BUBBLE, CHIP_SIZE, ARENA, others.map(chipRect));
-  return boxAt(c, BUBBLE);
-};
+const place = (seat: Pt): Rect =>
+  boxAt(
+    placeBubble(boxAt(seat, CHIP_SIZE), BUBBLE, ARENA, {
+      seats: [],
+      bubbles: [],
+      chrome: [],
+      face: NOWHERE,
+    }),
+    BUBBLE,
+  );
 
 // Same box-local conversion BubbleView performs before calling tailFor.
 const tail = (seat: Pt, box: Rect) =>
   tailFor(
     { x: seat.x - box.x, y: seat.y - box.y },
     BUBBLE,
-    growRect(boxAt({ x: seat.x - box.x, y: seat.y - box.y }, CHIP_SIZE), 0),
+    boxAt({ x: seat.x - box.x, y: seat.y - box.y }, CHIP_SIZE),
   );
-
-describe("bubbleAnchor", () => {
-  test("bubble hugs the chip's INWARD side — between chip and creature", () => {
-    // The bubble center must sit closer to the arena center than its seat
-    // (inward of the chip) and never cover the chip itself.
-    for (const [name, seat] of Object.entries(SEATS)) {
-      const b = place(seat);
-      const chip = chipRect(seat);
-      const dSeat = Math.hypot(seat.x - CENTER.x, seat.y - CENTER.y);
-      const dBub = Math.hypot(b.x + BUBBLE.w / 2 - CENTER.x, b.y + BUBBLE.h / 2 - CENTER.y);
-      expect(dBub, name).toBeLessThan(dSeat);
-      expect(overlap(b, chip), name).toBe(false);
-    }
-  });
-
-  test("box stays inside the arena margin and clears its own chip", () => {
-    const others = Object.values(SEATS);
-    for (const [name, seat] of Object.entries(SEATS)) {
-      const b = place(
-        seat,
-        others.filter((o) => o !== seat),
-      );
-      expect(b.x, name).toBeGreaterThanOrEqual(MARGIN - 0.5);
-      expect(b.y, name).toBeGreaterThanOrEqual(MARGIN - 0.5);
-      expect(b.x + b.w, name).toBeLessThanOrEqual(ARENA.w - MARGIN + 0.5);
-      expect(b.y + b.h, name).toBeLessThanOrEqual(ARENA.h - MARGIN + 0.5);
-      expect(overlap(b, chipRect(seat)), name).toBe(false);
-    }
-  });
-
-  test("a blocker on the inward lane slides the bubble tangentially", () => {
-    // A chip-shaped blocker parked where the bottom bubble would land.
-    const blocker: Rect = { x: 360, y: 300, w: 280, h: 120 };
-    const naive = boxAt({ x: 500, y: 356 }, BUBBLE);
-    expect(overlap(naive, blocker)).toBe(true);
-    const b = place(SEATS.bottom, []);
-    const c = bubbleAnchor(SEATS.bottom, CENTER, BUBBLE, CHIP_SIZE, ARENA, [blocker]);
-    const moved = boxAt(c, BUBBLE);
-    expect(moved.w).toBe(BUBBLE.w);
-    expect(overlap(moved, blocker)).toBe(false);
-    expect(overlap(moved, chipRect(SEATS.bottom))).toBe(false);
-    expect(moved.x).toBeGreaterThanOrEqual(MARGIN - 0.5);
-    expect(moved.x + moved.w).toBeLessThanOrEqual(ARENA.w - MARGIN + 0.5);
-    expect(b.x + b.w / 2).toBeCloseTo(500, 0);
-  });
-});
 
 describe("tailFor", () => {
   test("spike sits on the seat-facing edge and stops short of the chip", () => {
@@ -155,14 +106,5 @@ describe("chamferedBubblePath", () => {
     const d = spikePath(t, BUBBLE);
     expect(d).toContain(`${Math.round(t.tip.x * 10) / 10}`);
     expect(d.split("L").length - 1).toBe(2);
-  });
-});
-
-describe("outwardFrom", () => {
-  test("normalizes the radial direction; falls back to up at the center", () => {
-    expect(outwardFrom({ x: 800, y: 250 }, CENTER).x).toBeGreaterThan(0);
-    const zero = outwardFrom(CENTER, CENTER);
-    expect(zero.x).toBe(0);
-    expect(zero.y).toBe(-1);
   });
 });

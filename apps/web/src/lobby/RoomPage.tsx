@@ -179,8 +179,7 @@ export default function RoomPage() {
   // The shared invite carries env params (api/hb) but never per-user data.
   const inviteUrl = inviteSecret === null ? null : buildInviteUrl(roomId, inviteSecret);
 
-  // IME fallback (Task 27): where 100dvh does not track the software
-  // keyboard, the page shrinks to the visual viewport.
+  // IME fallback (Task 27): shrink to the visual viewport.
   const vvHeight = useVisualViewportHeight();
 
   // In-game phases get the full-viewport arena. key=epoch remounts the
@@ -194,6 +193,7 @@ export default function RoomPage() {
         selfId={selfId}
         submitText={(text: string) => connRef.current?.send("submitText", { text })}
         pass={() => connRef.current?.send("pass", {})}
+        requestEnd={() => connRef.current?.send("requestDecision", {})}
         backToLobby={() => connRef.current?.send("backToLobby", {})}
         closeRoom={() => connRef.current?.send("closeRoom", {})}
       />

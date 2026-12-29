@@ -59,7 +59,7 @@ const turnSecondsOptions = (t: (ja: string) => string) =>
     value: v,
     label: t("{n}秒").replace("{n}", String(v)),
   }));
-const ROUNDS = ([1, 2, 3, 4, 5, 6, 8] as const).map((v) => ({ value: v, label: `${v}` }));
+const ROUNDS = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((v) => ({ value: v, label: `${v}` }));
 
 export function GameSettings({ settings, editable, onChange, onError }: GameSettingsProps) {
   const t = useT();

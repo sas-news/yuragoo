@@ -5,7 +5,7 @@
 // The お題をえらぶ button opens a preset picker dialog (Task 46) — the
 // whole list, tapped row writes the field directly.
 import { useState } from "react";
-import type { RoomLanguage } from "@yuragoo/protocol";
+import { type RoomLanguage, SCENARIO_MAX_GRAPHEMES } from "@yuragoo/protocol";
 import { useT } from "../i18n";
 import { Dialog } from "../ui/Dialog";
 import styles from "./Lobby.module.css";
@@ -41,7 +41,7 @@ export function ScenarioEditor({
             className={styles.scenarioInput}
             value={value}
             rows={4}
-            maxLength={1200}
+            maxLength={SCENARIO_MAX_GRAPHEMES}
             aria-label={t("シナリオを編集")}
             placeholder={t("お題のせつめいを書いてね（全員に同じものが見えます）")}
             onChange={(e) => onEdit(e.target.value)}

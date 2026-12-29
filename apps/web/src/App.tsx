@@ -3,7 +3,6 @@
 // into the new room's lobby with the invite secret riding the URL
 // fragment (RoomPage reads and erases it before joining).
 import { useState } from "react";
-import { gameRulesVersion } from "@yuragoo/game-core";
 import { HomeCreature } from "./home/HomeCreature";
 import { useT } from "./i18n";
 import { StatsLink } from "./info/Stats";
@@ -43,7 +42,6 @@ export function App() {
     <main className="app-shell">
       <header className="status-strip header-row">
         <h1>ゆらぐー！</h1>
-        <span>rules v{gameRulesVersion}</span>
         <span className="header-end">
           <LanguageSwitch />
         </span>

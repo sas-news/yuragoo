@@ -49,7 +49,7 @@
 }
 
 .art {
-  inline-size: min(240px, 60vw);
+  inline-size: min(240px, 60vw, 30vh);
   block-size: auto;
   aspect-ratio: 1;
   background: var(--paper);
@@ -146,10 +146,15 @@
   text-align: center;
 }
 
+/* Sticky: a short window scrolls the story, never the way back. */
 .dialogButtons {
+  position: sticky;
+  inset-block-end: 0;
+  padding-block: 6px;
+  background: var(--paper-raised);
   display: flex;
   gap: 10px;
-  margin-block-start: 14px;
+  margin-block-start: 8px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -167,4 +172,39 @@
   color: var(--danger);
   font-size: 13px;
   border-inline-start: 3px solid var(--danger);
+}
+
+@media (max-height: 720px) {
+  .captionBlock {
+    min-block-size: 84px;
+  }
+}
+
+/* Landscape phones: picture and words side by side. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .title {
+    display: none;
+  }
+
+  .outcomeLine {
+    margin-block-end: 4px;
+    font-size: 16px;
+  }
+
+  .panel {
+    flex-direction: row;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .captionBlock {
+    flex: 1;
+  }
+}
+
+/* Pop-out window: pinned buttons would cover the whole story. */
+@media (max-height: 480px) and (max-width: 559px) {
+  .dialogButtons {
+    position: static;
+  }
 }

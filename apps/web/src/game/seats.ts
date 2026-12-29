@@ -23,12 +23,9 @@ export type SeatMap = Readonly<Record<string, SeatPoint>>;
 // attractor post (Discord-style: icon at the seat, name centered under it).
 const OUTWARD_PX = 0;
 // The chip (turn wedge + 64px icon + name pill + goal) measures up to
-// ~112x160px around the anchor. CHIP_SIZE doubles as the bubble layer's
-// clearance rect (bubbles hug the chip's inner side without touching it).
+// ~112x160px around the anchor.
 const EDGE_PX = 10;
-const HALF_CHIP_X = 56;
 const HALF_CHIP_Y = 80;
-export const CHIP_SIZE = { w: HALF_CHIP_X * 2, h: HALF_CHIP_Y * 2 } as const;
 
 // Narrow arenas get a taller top margin so the top seat never lands under
 // the HUD/scenario strip (the strip lives at top-left ~y54-83).
@@ -42,6 +39,10 @@ const TINY_H = 480;
 const TINY_TOP_PX = 64;
 const HALF_ICON_X_TINY = 20;
 const HALF_CHIP_Y_TINY = 56;
+const STATUS_ROW_PX = 46;
+// Icon centers in the short tier: 40px icon + wedge above, name + goal below.
+const SHORT_TOP_Y = 46;
+const SHORT_BOTTOM_Y = 68;
 
 // Dedicated PIP tier (html[data-pip]): the seat renders as a bare 36px
 // icon centered ON the post — no name pill — so the clamp only needs the
@@ -85,9 +86,19 @@ export const seatAnchor = (
   const topEdge = tiny ? TINY_TOP_PX : arena.w < NARROW_W ? NARROW_TOP_PX : EDGE_PX;
   const halfX = tiny ? HALF_ICON_X_TINY : arena.w < NARROW_W ? HALF_ICON_X_NARROW : HALF_ICON_X;
   const halfChipY = tiny ? HALF_CHIP_Y_TINY : HALF_CHIP_Y;
+  // Landscape phones: the HUD sits left of the middle, so the top seat may
+  // use the very top — reserving a row there stacked top on bottom seat.
+  if (arena.h < TINY_H && arena.w >= NARROW_W) {
+    return {
+      x: clamp(attractor.x, halfX, arena.w - halfX),
+      y: dy < -0.5 * len ? SHORT_TOP_Y : dy > 0.5 * len ? arena.h - SHORT_BOTTOM_Y : attractor.y,
+    };
+  }
+  // Phones in portrait: the status line owns the last row above the dock.
+  const bottomEdge = arena.w < NARROW_W ? STATUS_ROW_PX : EDGE_PX;
   return {
     x: clamp(attractor.x + ux * OUTWARD_PX, halfX, arena.w - halfX),
-    y: clamp(attractor.y + uy * OUTWARD_PX, topEdge + halfChipY, arena.h - EDGE_PX - halfChipY),
+    y: clamp(attractor.y + uy * OUTWARD_PX, topEdge + halfChipY, arena.h - bottomEdge - halfChipY),
   };
 };
 
@@ -124,18 +135,15 @@ export const useSeatAnchors = (
   const recompute = useCallback((): void => {
     const arena = arenaRef.current;
     if (arena === null || runtime === null) return;
-    const rect = arena.getBoundingClientRect();
-    setAnchors(
-      seatAnchors(
-        roster,
-        runtime.readLayoutSummary().attractorCenters,
-        {
-          w: rect.width,
-          h: rect.height,
-        },
-        pip,
-      ),
+    const { width: w, height: h } = arena.getBoundingClientRect();
+    const centers = runtime.readLayoutSummary().attractorCenters;
+    const next = seatAnchors(roster, centers, { w, h }, pip);
+    // Edge clamps may move a seat off the canonical ring: take its post
+    // along, so the marker and the pull line always end under the icon.
+    runtime.setAttractorPosts(
+      centers.map((c, slot) => next[roster.find((p) => p.slot === slot)?.id ?? ""] ?? c),
     );
+    setAnchors(next);
   }, [arenaRef, runtime, roster, pip]);
 
   useEffect(() => {

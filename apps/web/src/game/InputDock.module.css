@@ -266,9 +266,14 @@
   }
 
   .whoBox {
-    inline-size: 100%;
+    /* A growing basis, not 100%: a trailing button may share the row. */
+    inline-size: auto;
+    flex: 1 1 55%;
+    /* Same height with or without a trailing button: a dock that grew on
+       your own turn made the whole arena jump. */
+    min-block-size: 36px;
     flex-direction: row;
-    align-items: baseline;
+    align-items: center;
     justify-content: flex-start;
     gap: 10px;
     border-inline-start-width: 4px;
@@ -276,10 +281,25 @@
   }
 
   .goal {
-    flex: 1;
+    flex: 1 1 0;
+  }
+
+  .hint {
+    white-space: nowrap;
+  }
+
+  /* Row two: the field gets everything the send button leaves. */
+  .field {
+    order: 2;
+    flex: 1 1 60%;
+  }
+
+  .counter[data-empty="true"] {
+    display: none; /* it sat on top of the wrapped placeholder */
   }
 
   .send {
+    order: 3;
     min-block-size: 54px;
     padding-inline: 22px;
   }

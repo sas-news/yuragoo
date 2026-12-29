@@ -10,6 +10,7 @@ import type { CreaturePresentation, CreatureRuntime } from "@yuragoo/creature";
 import type { GameState, PlayerId } from "@yuragoo/game-core";
 import { BubbleLayer } from "../game/BubbleLayer";
 import { CreatureStage } from "../game/CreatureStage";
+import { FeedCorner } from "../game/FeedCorner";
 import { GameHud, type HudSnapshot } from "../game/GameHud";
 import { InputDock } from "../game/InputDock";
 import { MessageFeed } from "../game/MessageFeed";
@@ -163,10 +164,10 @@ function ArenaView(
           goals={goals}
           onSelect={isLive ? setActingId : undefined}
         />
-        <BubbleLayer posts={game.posts} roster={game.roster} seats={seats} />
-        <div className={arena.feedWrap}>
+        <BubbleLayer posts={game.posts} roster={game.roster} />
+        <FeedCorner seats={seats}>
           <MessageFeed posts={game.posts} roster={game.roster} nameOf={nameOf} />
-        </div>
+        </FeedCorner>
         {game.phase === "finished" ? <LocalResult game={game} onRematch={onRematch} /> : null}
       </div>
       <InputDock

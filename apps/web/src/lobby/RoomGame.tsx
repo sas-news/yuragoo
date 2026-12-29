@@ -9,6 +9,7 @@ import type { CreatureRuntime } from "@yuragoo/creature";
 import arena from "../game/arena.module.css";
 import { BubbleLayer } from "../game/BubbleLayer";
 import { CreatureStage } from "../game/CreatureStage";
+import { FeedCorner } from "../game/FeedCorner";
 import { GameHud } from "../game/GameHud";
 import feedStyles from "../game/MessageFeed.module.css";
 import { PlayerSeats } from "../game/PlayerSeats";
@@ -29,6 +30,7 @@ import {
   roomSamples,
 } from "./room-arena";
 import { expressionFor } from "./room-expression";
+import { HostEnd } from "./HostEnd";
 import { RoomDock } from "./RoomDock";
 import type { RoomView } from "./room-view";
 import { useOutcomeReveal } from "./useOutcomeReveal";
@@ -42,6 +44,8 @@ interface RoomGameProps {
   readonly selfId: string;
   readonly submitText: (text: string) => Promise<unknown> | undefined;
   readonly pass: () => Promise<unknown> | undefined;
+  // ホスト決着: only shown to the host while the lobby switch is on.
+  readonly requestEnd: () => Promise<unknown> | undefined;
   // Any member may send everyone back to the lobby — the server only
   // requires a finished game. One player's click never restarts a match.
   readonly backToLobby: () => Promise<unknown> | undefined;
@@ -55,6 +59,7 @@ export function RoomGame({
   selfId,
   submitText,
   pass,
+  requestEnd,
   backToLobby,
   closeRoom,
 }: RoomGameProps) {
@@ -116,6 +121,9 @@ export function RoomGame({
   // the highlighted one (the identity cue, not a turn claim).
   const currentId = hud.mode === "turn" ? view.turn?.playerId : selfId;
 
+  const canEnd =
+    view.phase === "playing" && view.lobby.settings.hostDecision && view.hostPlayerId === selfId;
+
   return (
     <main className={arena.page} style={pageStyle} data-testid="room-game">
       <h1 className="sr-only">ゆらぐー！</h1>
@@ -138,6 +146,7 @@ export function RoomGame({
             now={now + view.clockOffset}
             nameOf={nameOf}
             hideDeadline
+            action={canEnd ? <HostEnd onEnd={requestEnd} /> : undefined}
           />
         </div>
         <PlayerSeats
@@ -150,8 +159,8 @@ export function RoomGame({
           avatarOf={(id) => view.players.find((p) => p.playerId === id)?.avatarUrl ?? undefined}
         />
         <PullCue view={view} seats={seats} onPulled={setPulledId} />
-        <BubbleLayer posts={view.posts} roster={view.roster} seats={seats} />
-        <div className={arena.feedWrap}>
+        <BubbleLayer posts={view.posts} roster={view.roster} />
+        <FeedCorner seats={seats}>
           <ul
             ref={feedRef}
             className={feedStyles.list}
@@ -168,7 +177,7 @@ export function RoomGame({
               </li>
             ))}
           </ul>
-        </div>
+        </FeedCorner>
         {reveal.showingVeil && (
           <div className={arena.revealVeil} data-testid="results-reveal" role="status">
             <span>{t("さあ、けっかは…")}</span>

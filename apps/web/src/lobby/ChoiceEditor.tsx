@@ -4,7 +4,12 @@
 // when the roster regrows. Choice identity is symbol + letter + assignee,
 // never color alone.
 import type { CSSProperties } from "react";
-import { LOBBY_SEAT_COUNT, type LobbyState, type RoomPlayerView } from "@yuragoo/protocol";
+import {
+  CHOICE_LABEL_MAX_GRAPHEMES,
+  LOBBY_SEAT_COUNT,
+  type LobbyState,
+  type RoomPlayerView,
+} from "@yuragoo/protocol";
 import { useT } from "../i18n";
 import { SLOT_LETTERS, SLOT_SYMBOLS, slotColor } from "../game/slots";
 import styles from "./ChoiceEditor.module.css";
@@ -74,7 +79,7 @@ export function ChoiceEditor({
                 <input
                   className={styles.choiceInput}
                   value={value}
-                  maxLength={60}
+                  maxLength={CHOICE_LABEL_MAX_GRAPHEMES}
                   placeholder={t("選択肢を入力")}
                   aria-label={t("選択肢 {seat}", { seat })}
                   onChange={(e) => onEdit(choice.choiceId, e.target.value)}

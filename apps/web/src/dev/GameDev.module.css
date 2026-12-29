@@ -39,12 +39,3 @@
   inset-block-start: 0;
   inset-inline: 0;
 }
-
-/* The feed is a quiet log tucked into the corner — flat angular chips, not
-   panels. */
-.feedWrap {
-  position: absolute;
-  inset-block-end: 10px;
-  inset-inline-start: 10px;
-  inline-size: min(340px, 46%);
-}

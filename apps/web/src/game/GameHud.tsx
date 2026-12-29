@@ -2,7 +2,7 @@
 // slot badge), whose turn it is, which round, and how much of the slot is
 // left — a thin draining bar. Probabilities are still the creature's body
 // language, not UI numbers (確率は身体で見せる).
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { PlayerId } from "@yuragoo/game-core";
 import { useT, type Translate } from "../i18n";
 import type { HudSnapshot } from "./hud-types";
@@ -19,6 +19,8 @@ export interface GameHudProps {
   // The room screen moves the draining bar onto the input dock (近くで見せる)
   // — /play and the labs keep it in the strip.
   readonly hideDeadline?: boolean | undefined;
+  // An extra control beside the turn line (the host's early end).
+  readonly action?: ReactNode;
 }
 
 const turnPlayerId = (state: HudSnapshot): PlayerId | undefined => state.turnOrder[state.turnIndex];
@@ -59,7 +61,7 @@ export function GameHud(props: GameHudProps) {
   return (
     <section className={styles.hud} aria-label={t("ゲーム状況")}>
       <div className={styles.topRow}>
-        <p className={styles.turnLine} data-testid="turn-line">
+        <p className={styles.turnLine} data-testid="turn-line" data-avoid="chrome">
           {turnLine(state, nameOf, t)}
         </p>
         {state.mode === "turn" && state.phase === "playing" ? (
@@ -67,7 +69,13 @@ export function GameHud(props: GameHudProps) {
             {t("{round}回戦（全{rounds}回）", { round: state.round + 1, rounds: state.rounds })}
           </span>
         ) : null}
-        <ul className={styles.roster} aria-label={t("プレイヤー")}>
+        {props.action}
+        <ul
+          className={styles.roster}
+          aria-label={t("プレイヤー")}
+          data-dense={state.roster.length > 3 || undefined}
+          data-avoid="chrome"
+        >
           {state.roster.map((player) => {
             const isTurn =
               state.phase === "playing" && state.mode === "turn" && player.id === current;

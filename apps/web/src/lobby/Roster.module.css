@@ -105,6 +105,8 @@
 /* Host hand-off affordance — a small sharp-cornered text button inside
    the chip, visible only to the current host on connected members. */
 .hostGive {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 12px;
   padding: 2px 8px;
   color: var(--ink-muted);

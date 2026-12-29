@@ -224,6 +224,7 @@ export function InputDock(props: InputDockProps) {
             data-testid="input-counter"
             data-warn={remaining <= WARN_REMAINING || undefined}
             data-over={overLimit || undefined}
+            data-empty={text === "" || undefined}
           >
             {t("残り {n}", { n: remaining })}
           </span>

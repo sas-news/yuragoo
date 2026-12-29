@@ -7,7 +7,7 @@ import { type AttractionSample, CANONICAL_SLOT_ANGLES, PULL_GAIN } from "@yurago
 import { orderForRound } from "@yuragoo/game-core";
 import type { DecisionDistribution, MoodId, ServerEnvelope } from "@yuragoo/protocol";
 import type { HudSnapshot } from "../game/hud-types";
-import { SLOT_SYMBOLS } from "../game/slots";
+import { SLOT_SYMBOLS, slotBadge } from "../game/slots";
 import { type Locale, tx } from "../i18n";
 import type { RoomView } from "./room-view";
 import { latestVerdictPostId, moodOf } from "./view-decisions";
@@ -206,8 +206,12 @@ export const roomEventLine = (env: ServerEnvelope, view: RoomView, lang: Locale)
         : t("{name} が切断", { name: name(env.payload.playerId) });
     case "hostChanged":
       return t("ホストが {name} に", { name: name(env.payload.playerId) });
-    case "decisionUpdated":
-      return t("生きものがかたよりました");
+    case "decisionUpdated": {
+      const slot = pulledSlot(env.payload.distribution ?? null, view);
+      return slot === null
+        ? t("生きものがかたよりました")
+        : t("{seat} のほうへかたよりました", { seat: slotBadge(slot) });
+    }
     case "decisionFailed":
       return t("生きもののこたえがもらえなかった…");
     case "endingReady":

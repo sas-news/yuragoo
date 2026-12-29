@@ -52,6 +52,37 @@
   cursor: default;
 }
 
+/* ホスト決着: a small control on the turn line; armed = inverted. */
+.hostEnd {
+  min-block-size: 32px;
+  padding: 3px 12px;
+  border: 2px solid var(--ink-muted);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hostEnd[data-armed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper-raised);
+}
+
+.hostEnd:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Phones: パス sits on the seat line so the text field keeps its width. */
+@media (max-width: 640px) {
+  .passButton {
+    order: 1;
+    padding: 6px 12px;
+  }
+}
+
 /* Dock-level send error — pinned right above the tray so it never
    detaches the tray from the bottom edge. */
 .errorNote {

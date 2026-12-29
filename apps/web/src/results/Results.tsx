@@ -82,9 +82,11 @@ export function Results({ view, isHost, backToLobby, closeRoom }: ResultsProps) 
   }
 
   const run = (fn: () => Promise<unknown> | undefined) => {
+    const sent = fn();
+    if (sent === undefined) return; // offline right now
     setBusy(true);
-    void fn()
-      ?.then(() => setBusy(false))
+    void sent
+      .then(() => setBusy(false))
       .catch((e: Error) => {
         setBusy(false);
         setError(commandErrorText(e, lang));

@@ -122,7 +122,7 @@ export function Dialog({
         data-testid={testId}
         onKeyDown={onKeyDown}
       >
-        {children}
+        <div className={styles.panelScroll}>{children}</div>
       </div>
     </div>,
     document.body,

@@ -20,6 +20,7 @@ import {
 } from "@yuragoo/game-core";
 import { BubbleLayer } from "../game/BubbleLayer";
 import { CreatureStage } from "../game/CreatureStage";
+import { FeedCorner } from "../game/FeedCorner";
 import { GameHud, type HudSnapshot } from "../game/GameHud";
 import { InputDock } from "../game/InputDock";
 import { MessageFeed } from "../game/MessageFeed";
@@ -102,7 +103,6 @@ export default function GameDev() {
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const runtimeRef = useRef<CreatureRuntime | null>(null);
   const arenaRef = useRef<HTMLDivElement | null>(null);
-  // The runtime lands async: the ref feeds __gameBridge, the state re-renders seats.
   const onStageReady = useCallback((rt: CreatureRuntime): void => {
     runtimeRef.current = rt;
     setRuntime(rt);
@@ -231,10 +231,10 @@ export default function GameDev() {
           <GameHud state={hud} youId={seat} now={now} nameOf={nameOf} />
         </div>
         <PlayerSeats roster={game.roster} positions={seats} currentId={seat} nameOf={nameOf} />
-        <BubbleLayer posts={game.posts} roster={game.roster} seats={seats} />
-        <div className={styles.feedWrap}>
+        <BubbleLayer posts={game.posts} roster={game.roster} />
+        <FeedCorner seats={seats}>
           <MessageFeed posts={game.posts} roster={game.roster} nameOf={nameOf} />
-        </div>
+        </FeedCorner>
       </div>
       <InputDock
         canPost={canPost}

@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js";
-import type { AttractionSample } from "../attraction";
+import type { AttractionSample, Vec2 } from "../attraction";
 import { CREATURE_COLORS } from "./materials";
 
 const MAX_SLOTS = 6;
@@ -20,6 +20,10 @@ export interface AttractorLayer {
   readonly orbit: number;
   layout(width: number, height: number, scale: number): void;
   update(normalized: readonly AttractionSample[], actorX: number, actorY: number): void;
+  // Plant posts at explicit points (px from the scene center) instead of the
+  // canonical ring — a screen that clamps its seats keeps post and seat
+  // together. null restores the ring; layout() does too.
+  setPosts(points: readonly Vec2[] | null): void;
   setEmphasis(emphasized: boolean): void;
   activeAttractors(): readonly Graphics[];
   destroy(): void;
@@ -53,6 +57,7 @@ export function createAttractorLayer(): AttractorLayer {
   let activeCount = 4;
   let slotAngles: readonly number[] = CANONICAL_SLOT_ANGLES[4] ?? [];
   let normalized: readonly AttractionSample[] = [];
+  let posts: readonly Vec2[] | null = null;
 
   const place = (): void => {
     for (let i = 0; i < MAX_SLOTS; i += 1) {
@@ -65,8 +70,8 @@ export function createAttractorLayer(): AttractorLayer {
       link.visible = active && weight > 0.01;
       if (!active) continue;
       const angle = slotAngles[i] ?? 0;
-      const ax = orbit * Math.cos(angle);
-      const ay = orbit * Math.sin(angle);
+      const ax = posts?.[i]?.x ?? orbit * Math.cos(angle);
+      const ay = posts?.[i]?.y ?? orbit * Math.sin(angle);
       attractor.position.set(ax, ay);
       attractor.alpha = Math.min(1, 0.45 + 1.8 * weight) * (emphasized ? 1 : 0.85);
       const dx = ax - actorX;
@@ -86,6 +91,7 @@ export function createAttractorLayer(): AttractorLayer {
     },
     layout: (width: number, height: number, nextScale: number): void => {
       scale = nextScale;
+      posts = null;
       orbit = Math.max(
         0,
         Math.min(
@@ -103,6 +109,10 @@ export function createAttractorLayer(): AttractorLayer {
       slotAngles = CANONICAL_SLOT_ANGLES[activeCount] ?? [];
       actorX = nextActorX;
       actorY = nextActorY;
+      place();
+    },
+    setPosts: (points: readonly Vec2[] | null): void => {
+      posts = points;
       place();
     },
     setEmphasis: (next: boolean): void => {

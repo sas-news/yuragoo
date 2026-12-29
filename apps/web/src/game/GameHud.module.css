@@ -91,6 +91,12 @@
   text-overflow: ellipsis;
 }
 
+/* A full table's names would reach the top seat in the middle — the seats
+   carry the names, so the strip keeps the symbols. */
+.roster[data-dense="true"] .name {
+  display: none;
+}
+
 /* Narrow arenas: the roster collapses to slot symbols only — names stay
    visible on the seat chips themselves — so the strip never wraps onto the
    top seat. */
@@ -120,6 +126,10 @@
 /* PIP tier (Discord pop-out): the strip compresses — no roster at all,
    a shorter turn line and a narrower countdown bar. */
 @media (max-width: 460px), (max-height: 480px) {
+  .roster {
+    display: none;
+  }
+
   .hud {
     gap: 3px;
     padding: 3px 10px;

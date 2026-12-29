@@ -9,7 +9,8 @@ import { useT } from "../i18n";
 import { IconFace } from "./IconFace";
 import styles from "./PlayerSeats.module.css";
 import type { SeatMap } from "./seats";
-import { slotBadge, slotColor } from "./slots";
+import { SeatLabel } from "./SeatLabel";
+import { slotColor } from "./slots";
 
 // A seat's assigned goal (one per roster slot) — rendered as a small muted
 // line under the player name on /play; omitted on /dev/game.
@@ -84,6 +85,8 @@ export function PlayerSeats(props: PlayerSeatsProps) {
             <span
               className={styles.avatar}
               style={{ "--slot-bg": slotColor(player.slot) } as CSSProperties}
+              data-avoid="seat"
+              data-player={player.id}
               aria-hidden="true"
             >
               {avatarOf?.(player.id) === undefined ? (
@@ -98,23 +101,13 @@ export function PlayerSeats(props: PlayerSeatsProps) {
                 />
               )}
             </span>
-            <span className={styles.who}>
-              <span className={styles.name}>
-                <span className={styles.tag} aria-hidden="true">
-                  {slotBadge(player.slot)}
-                </span>
-                {nameOf(player.id)}
-              </span>
-              {goal === undefined ? null : (
-                <span
-                  className={styles.goal}
-                  data-testid={`seat-goal-${player.id}`}
-                  title={`${goal.symbol} ${goal.label}`}
-                >
-                  {goal.symbol} {goal.label}
-                </span>
-              )}
-            </span>
+            <SeatLabel
+              playerId={player.id}
+              slot={player.slot}
+              name={nameOf(player.id)}
+              goal={goal}
+              x={pos.x}
+            />
             {onSelect === undefined ? null : (
               <button
                 type="button"
