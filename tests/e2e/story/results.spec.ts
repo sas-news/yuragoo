@@ -125,7 +125,7 @@ test("failure: offline-at-finish heals by snapshot; host handover; confirm-close
   await armAndStart(host, pages, {
     scenario: "うみのそこのパーティー",
     choices: ["かいがら", "ひかるいし", "もずく"],
-    settings: live(11),
+    settings: live(20),
   });
   // The third member drops BEFORE finish: it never receives the
   // endingReady frames and must heal the whole story via snapshot.

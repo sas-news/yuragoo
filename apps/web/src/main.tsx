@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { I18nRoot, tx, resolveLocale } from "./i18n";
 import { platformKind } from "./platform/bootstrap";
+import { reloadOnStaleBuild } from "./stale-build";
 import "./styles.css";
 import "./styles/responsive.css";
 
+reloadOnStaleBuild();
 const devEnabled = import.meta.env.DEV || import.meta.env.MODE === "e2e";
 // Task 20 e2e seam: the room bridge exists ONLY in the e2e bundle — the
 // dynamic import is dropped from production builds entirely.
