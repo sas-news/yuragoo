@@ -1,9 +1,9 @@
 // Game outcomes and host settlement claims. The outcome is the single
 // immutable result of a match: decided exactly once, at settle time. A
 // winner is only produced from a SettleClaim whose slot maps back to the
-// roster, and any post still pending inside the cutoff forces a noContest
+// roster, and a newest post still unanswered at the cutoff forces a noContest
 // regardless of what the host claims — no stale AI winners, ever.
-import { GameRuleError, type GameState, type PlayerId } from "./state";
+import { GameRuleError, type GameState, type PlayerId, type PostedInput } from "./state";
 
 export type NoContestReason = "timeout" | "aborted" | "budget" | "pending";
 
@@ -21,15 +21,26 @@ export type SettleClaim =
 
 const CLAIMABLE_NO_CONTEST: ReadonlySet<string> = new Set(["timeout", "aborted", "budget"]);
 
+// Posts whose missing evaluation still blocks a verdict. Every evaluation
+// reads all posts up to its own, so once a NEWER post is evaluated an older
+// unanswered one has been judged with it: one dropped AI answer early in a
+// match must not void the whole game. Only posts after the newest verdict
+// are open.
+export const openPosts = (state: GameState): readonly PostedInput[] => {
+  const cutoff = state.settleCutoffSeq ?? state.seq;
+  const judged = state.posts.reduce(
+    (max, p) => (p.status === "evaluated" && p.seq <= cutoff ? Math.max(max, p.seq) : max),
+    0,
+  );
+  return state.posts.filter((p) => p.status === "pending" && p.seq > judged && p.seq <= cutoff);
+};
+
 // resolveOutcome maps a host claim to the final outcome for a "complete"
-// state. Pending posts at seq <= settleCutoffSeq (posts the rules accepted
-// before gameplay closed) always force noContest/pending — the host cannot
+// state. Open posts (see openPosts) inside settleCutoffSeq always force noContest/pending — the host cannot
 // win on top of an unfinished evaluation. When the cutoff was never pinned
 // (a hand-built state) every post counts as inside the window.
 export const resolveOutcome = (state: GameState, claim: SettleClaim): GameOutcome => {
-  const cutoff = state.settleCutoffSeq ?? state.seq;
-  const pendingInside = state.posts.some((p) => p.status === "pending" && p.seq <= cutoff);
-  if (pendingInside) {
+  if (openPosts(state).length > 0) {
     return { kind: "noContest", reason: "pending" };
   }
   switch (claim.kind) {

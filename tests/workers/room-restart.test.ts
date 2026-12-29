@@ -160,7 +160,7 @@ test("failure: restart suppresses orphaned reserved/sent jobs and re-drives pend
   expect(after.gameEpoch).toBe(epoch);
   const byId = new Map(after.state.posts.map((p) => [p.postId, p.status]));
   expect(byId.get(postId3)).toBe("evaluated");
-  expect(byId.get(postId1)).toBe("pending"); // suppressed -> settle noContest
+  expect(byId.get(postId1)).toBe("pending"); // suppressed; p3's newer verdict covers it
   expect(byId.get(postId2)).toBe("pending");
 });
 

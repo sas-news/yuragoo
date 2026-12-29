@@ -2,7 +2,7 @@
 // the persisted decisionUpdated event row and the room-side settle once the
 // cutoff is fully evaluated. Driven by decision-run.ts; every write happens
 // inside a host.txn so a crash can never half-commit a result.
-import { GameRuleError, type GameState, type SettleClaim } from "@yuragoo/game-core";
+import { GameRuleError, type GameState, openPosts, type SettleClaim } from "@yuragoo/game-core";
 import type { DecisionDistribution, DecisionResult } from "@yuragoo/protocol";
 import { type AiJobRow, findAiJob, insertAiResult, listAiResults, setAiJobState } from "./ai-jobs";
 import type { Books } from "./due";
@@ -130,8 +130,7 @@ export const maybeSettle = (host: DecisionJobHost, deps: Pick<DecisionJobDeps, "
   const books = host.booksView();
   if (books === null || books.state.phase !== "complete") return;
   if (books.state.posts.length === 0) return;
-  const cutoff = books.state.settleCutoffSeq ?? books.state.seq;
-  if (books.state.posts.some((p) => p.status === "pending" && p.seq <= cutoff)) return;
+  if (openPosts(books.state).length > 0) return;
   const results = new Map(listAiResults(host.sql).map((r) => [r.postId, r.payload]));
   const claim = settleClaimFor(books.state, results);
   const since = maxEventSeq(host.sql);

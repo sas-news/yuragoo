@@ -8,6 +8,7 @@
 // The feature flags are the REDUCER's authority, not a transport courtesy:
 // a forced action that reaches this point while the flag is off rejects as
 // bad-state, so no client or bypassed dispatch can enable them.
+import { openPosts } from "./outcome";
 import type { GameCommand, GameTransition } from "./commands";
 import { enterComplete } from "./settlement";
 import { GameRuleError, type GameState, type PlayerId } from "./state";
@@ -69,7 +70,7 @@ export const dwellComplete = (state: GameState, nowMs: number): GameTransition =
   if (heldMs < state.settings.adhesionSeconds * 1000) {
     throw new GameRuleError("bad-state", "dwell has not held for adhesionSeconds yet");
   }
-  if (state.posts.some((p) => p.status === "pending")) {
+  if (openPosts(state).length > 0) {
     throw new GameRuleError("bad-state", "dwell-complete requires zero pending posts");
   }
   return enterComplete(state, nowMs, "dwell");

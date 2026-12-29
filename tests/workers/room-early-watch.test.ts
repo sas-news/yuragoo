@@ -57,6 +57,14 @@ const watchRow = (stub: RoomStub) => execSql(stub, "SELECT slot, since_ms FROM e
 const forceDwellDue = (stub: RoomStub) =>
   execSql(stub, "UPDATE deadlines SET run_at = 0 WHERE id = 'dwell'");
 
+// The first `n` verdicts of a lead, alternating speakers.
+const lead = async (stub: RoomStub, n: number, atMs: number): Promise<void> => {
+  for (let i = 0; i < n; i += 1) {
+    await post(stub, i % 2 === 0 ? "p1" : "p2", i, atMs + i * 1_000);
+    await drive(stub);
+  }
+};
+
 afterEach(() => restoreDefaultDeps());
 
 test("dominanceSlot: the contract window is top>=0.75 and margin>=0.20", () => {
@@ -89,10 +97,13 @@ test("watcher: dominant evals arm the dwell clock and close play early", async (
     playerIds: ["p1", "p2"],
     nowMs: t0 - 40_000,
   });
-  await post(stub, "p1", 0, t0 - 39_000);
-  fake = t0 - 15_000; // eval1 commits here -> streak sinceMs
+  // One or two lopsided verdicts are not a lead yet: nobody has answered.
+  await lead(stub, 2, t0 - 39_000);
+  expect(await watchRow(stub)).toHaveLength(0);
+  await post(stub, "p1", 2, t0 - 37_000);
+  fake = t0 - 15_000; // eval3 commits here -> streak sinceMs
   await drive(stub);
-  expect(upstream.sent).toBe(1);
+  expect(upstream.sent).toBe(3);
   // run_at = since + 10s is already behind — the armed alarm fires on its
   // own; poll the snapshot until the dwell completes the match.
   expect(await poll(async () => (await stub.snapshot()).state.phase !== "playing")).toBe(true);
@@ -117,17 +128,18 @@ test("watcher: a post after the streak began resets the dwell clock", async () =
     playerIds: ["p1", "p2"],
     nowMs: t0 - 40_000,
   });
-  await post(stub, "p1", 0, t0 - 39_000);
-  fake = t0 - 5_000; // eval1 commits here -> dwell armed at t0+25s
+  await lead(stub, 2, t0 - 39_000);
+  await post(stub, "p1", 2, t0 - 37_000);
+  fake = t0 - 5_000; // eval3 commits here -> dwell armed at t0+25s
   await drive(stub);
   expect(await watchRow(stub)).toHaveLength(1);
   expect((await deadlineRows(stub)).some((d) => d.tag === "dwell")).toBe(true);
 
-  // A post accepted after the streak began resets the clock. eval2's own
+  // A post accepted after the streak began resets the clock. eval4's own
   // drive may race the forced alarm either way — the outcome converges:
   // still playing, and the streak rests on the NEW sinceMs, never the old.
-  fake = t0 - 3_000; // eval2's commit clock
-  await post(stub, "p2", 1, t0 - 4_000);
+  fake = t0 - 3_000; // eval4's commit clock
+  await post(stub, "p2", 3, t0 - 4_000);
   await forceDwellDue(stub);
   await deliverAlarm(stub);
   expect(await poll(async () => Number((await watchRow(stub))[0]?.since_ms) === t0 - 3_000)).toBe(

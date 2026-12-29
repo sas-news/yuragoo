@@ -4,6 +4,11 @@
 import type { GameCommand, GameTransition } from "./commands";
 import { GameRuleError, type GameState, type PlayerId, type PostedInput } from "./state";
 
+// An evaluation that has not landed by now never will (a job lives ~7s), so
+// it stops holding the player's slot — otherwise one failed AI call would
+// mute that player for the rest of the match.
+export const PENDING_SLOT_MAX_MS = 15_000;
+
 export const acceptLivePost = (
   state: GameState,
   playerId: PlayerId,
@@ -11,7 +16,10 @@ export const acceptLivePost = (
   nowMs: number,
 ): GameTransition => {
   const pending = state.posts.filter(
-    (p) => p.playerId === playerId && p.status === "pending",
+    (p) =>
+      p.playerId === playerId &&
+      p.status === "pending" &&
+      nowMs - p.postedAtMs < PENDING_SLOT_MAX_MS,
   ).length;
   if (pending >= state.settings.maxPendingPerPlayer) {
     throw new GameRuleError(

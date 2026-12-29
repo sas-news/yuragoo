@@ -99,7 +99,8 @@ test("happy: 118 ordinary attempts, final two settle-only, no 121st", async () =
   expect(snap.state.posts[119]?.status).toBe("pending");
   expect(sentTotal()).toBe(JEV_ORDINARY_CAP);
 
-  // Host closes gameplay: the two pending posts now claim the final slots.
+  // Host closes gameplay: the newest post is judged first and settles the
+  // match, so the older backlog spends nothing.
   await room.apply({
     playerId: "p1",
     commandId: "end-1",
@@ -108,11 +109,12 @@ test("happy: 118 ordinary attempts, final two settle-only, no 121st", async () =
   });
   await drive(room);
   snap = await room.snapshot();
-  expect(snap.quota.jevAttempts).toBe(JEV_PER_GAME_CAP);
-  expect(snap.state.posts[118]?.status).toBe("evaluated");
+  expect(snap.quota.jevAttempts).toBe(JEV_ORDINARY_CAP + 1);
+  expect(snap.state.posts[118]?.status).toBe("pending");
   expect(snap.state.posts[119]?.status).toBe("evaluated");
-  expect(sentTotal()).toBe(JEV_PER_GAME_CAP); // 120 sent, no 121st
-  // Fully evaluated cutoff -> the runner settled the game itself.
+  expect(sentTotal()).toBe(JEV_ORDINARY_CAP + 1);
+  expect(sentTotal()).toBeLessThanOrEqual(JEV_PER_GAME_CAP);
+  // Newest post judged -> the runner settled the game itself.
   expect(snap.phase).toBe("finished");
   expect(snap.state.outcome).toEqual({
     kind: "winner",
@@ -120,8 +122,8 @@ test("happy: 118 ordinary attempts, final two settle-only, no 121st", async () =
     slot: 0,
   });
   const ledger = await jevLedger(day);
-  expect(ledger.reserved).toBe(JEV_PER_GAME_CAP);
-  expect(ledger.consumed).toBe(JEV_PER_GAME_CAP);
+  expect(ledger.reserved).toBe(JEV_ORDINARY_CAP + 1);
+  expect(ledger.consumed).toBe(JEV_ORDINARY_CAP + 1);
 });
 
 test("happy: generation slots allow exactly one pre and one post", async () => {

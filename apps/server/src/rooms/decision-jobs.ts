@@ -16,6 +16,7 @@ import {
   findAiJob,
   listClaimableJobs,
   MAX_JOB_TRIES,
+  setAiJobState,
   suppressedAttemptToken,
   suppressInterruptedJobs,
 } from "./ai-jobs";
@@ -118,7 +119,15 @@ export const runDecisionJobs = async (
     }
     const narrowed = { ...deps, control: deps.control };
     let processed = 0;
-    for (const job of listClaimableJobs(host.sql)) {
+    // After the close only the newest post decides the match — judge it
+    // first so a backlog can never eat the settle window or final slots.
+    const jobs = listClaimableJobs(host.sql);
+    if (books.state.phase === "complete") jobs.reverse();
+    for (const job of jobs) {
+      if (host.booksView()?.state.phase === "finished") {
+        host.txn(() => setAiJobState(host.sql, job.token, "done")); // already decided
+        continue;
+      }
       if (processed >= MAX_JOBS_PER_DRIVE) break;
       if (job.tries >= MAX_JOB_TRIES) {
         host.txn(() => failJobRow(host.sql, job.token, "tries"));

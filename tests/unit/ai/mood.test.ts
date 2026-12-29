@@ -104,3 +104,18 @@ test("the mock provider emits a mood derived from its own pull", async () => {
   // Deterministic: the same state always wears the same face.
   expect((await provider.evaluate(stateFor("duo"))).mood).toBe("engaged");
 });
+
+test("every post gets a matching pair of positions in the request", () => {
+  // The model favours whatever is listed first; forwards + backwards keeps
+  // the opening player (always the host) from winning on order alone.
+  const state = { ...stateFor(), activeContext: ["一", "二", "三"] };
+  expect(createJevRequestBody(state).state.activeContext).toEqual([
+    "一",
+    "二",
+    "三",
+    "三",
+    "二",
+    "一",
+  ]);
+  expect(createJevRequestBody(stateFor()).state.activeContext).toEqual(["朝"]);
+});

@@ -7,6 +7,7 @@ import {
   type GameCommand,
   type GameEvent,
   type GameState,
+  openPosts,
   type PlayerId,
   reduce,
 } from "@yuragoo/game-core";
@@ -138,8 +139,7 @@ export const createLocalLoop = (deps: LocalLoopDeps): LocalLoop => {
   const maybeSettle = (): void => {
     const s = state;
     if (s === null || s.phase !== "complete") return;
-    const cutoff = s.settleCutoffSeq ?? s.seq;
-    const pending = s.posts.some((p) => p.status === "pending" && p.seq <= cutoff);
+    const pending = openPosts(s).length > 0;
     const trySettle = (): void => {
       const cur = state;
       if (cur === null || cur.phase !== "complete") return;

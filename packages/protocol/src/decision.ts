@@ -135,6 +135,14 @@ const MOOD_CRITERIA: Record<RoomLanguage, Record<MoodId, string>> = {
   },
 };
 
+// The decision model weighs entries near the top of the list more: with
+// equally strong posts the first speaker won 18 of 25 live samples (17 of 25
+// for the last speaker once the list was reversed), and asking it to ignore
+// order changed nothing. Reading the list forwards and then backwards gives
+// every post a matching pair of positions (11 vs 12 of 25).
+const orderNeutral = (context: readonly string[]): string[] =>
+  context.length < 2 ? [...context] : [...context, ...[...context].reverse()];
+
 export const createJevRequestBody = (state: DecisionState): JevSystemOneRequest => {
   const valid = parseDecisionState(state);
   const lang = valid.language ?? ROOM_LANGUAGE_DEFAULT;
@@ -144,7 +152,7 @@ export const createJevRequestBody = (state: DecisionState): JevSystemOneRequest 
     state: {
       scenario: valid.scenario,
       persona: valid.persona,
-      activeContext: [...valid.activeContext],
+      activeContext: orderNeutral(valid.activeContext),
       choices: valid.choices.map((choice) => ({ id: choice.id, label: choice.label })),
     },
     model: "jev-1.13.0",

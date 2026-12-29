@@ -8,8 +8,9 @@
 // The streak lives in the `early_watch` row (dominant slot + honest clock
 // start) and a `dwell` deadline row — persisted, so an evicted DO
 // reconstructs it exactly and pause/resume parking covers it for free.
-import { GameRuleError } from "@yuragoo/game-core";
+import { GameRuleError, openPosts } from "@yuragoo/game-core";
 import type { DecisionDistribution } from "@yuragoo/protocol";
+import { landedDecisions } from "./ai-jobs";
 import { deleteDeadlineIds, replaceDeadline } from "./deadlines";
 import type { Books } from "./due";
 import { commitAction } from "./storage";
@@ -28,7 +29,7 @@ interface WatchRow {
 
 // Dominant slot under the contract window, or null. A single-choice
 // distribution is dominant by definition once it clears the top bar.
-export const dominanceSlot = (dist: readonly DecisionDistribution[]): number | null => {
+export const dominanceSlot = (dist: readonly { readonly probability: number }[]): number | null => {
   if (dist.length === 0) return null;
   let top = 0;
   let second = -1;
@@ -79,6 +80,20 @@ const watchable = (books: Books): boolean =>
 const postAfter = (books: Books, sinceMs: number): boolean =>
   books.state.posts.some((p) => p.postedAtMs > sinceMs);
 
+// One lopsided verdict is not a sustained lead: the model often answers
+// near-certain, so a single post used to end the match before anyone could
+// reply. The same slot must win this many verdicts in a row — at least a
+// full lap of the table, never fewer than three (the /play rule).
+const EARLY_STREAK_MIN = 3;
+const heldForLap = (sql: SqlStorage, books: Books, slot: number): boolean => {
+  const need = Math.max(EARLY_STREAK_MIN, books.state.roster.length);
+  const dists = landedDecisions(sql);
+  const recent = books.state.posts.filter((p) => dists[p.postId] !== undefined).slice(-need);
+  return (
+    recent.length >= need && recent.every((p) => dominanceSlot(dists[p.postId] ?? []) === slot)
+  );
+};
+
 // Called inside commitEvaluated's txn with the just-landed distribution:
 // update the streak, re-arm the dwell clock and report the adhesion via
 // the normal action path (the reducer gates stay authoritative — a
@@ -89,7 +104,8 @@ export const trackEvaluated = (
   dist: readonly DecisionDistribution[],
   nowMs: number,
 ): Books => {
-  const slot = watchable(books) ? dominanceSlot(dist) : null;
+  const top = watchable(books) ? dominanceSlot(dist) : null;
+  const slot = top !== null && heldForLap(sql, books, top) ? top : null;
   if (slot === null) {
     clearEarlyWatch(sql);
     return books;
@@ -135,7 +151,7 @@ export const fireEarlyWatch = (sql: SqlStorage, books: Books, nowMs: number): Bo
   }
   if (
     nowMs - cur.sinceMs < books.state.settings.adhesionSeconds * 1000 ||
-    books.state.posts.some((p) => p.status === "pending")
+    openPosts(books.state).length > 0
   ) {
     // Clock not held out / a pending post blocks the close — keep the
     // streak; the next dominant eval re-arms the same clock.
