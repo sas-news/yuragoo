@@ -7,10 +7,20 @@
 /* ---- setup + result: the same chamfered plate card ---- */
 
 .setupWrap {
+  position: relative;
   flex: 1;
   display: grid;
   place-items: center;
   padding: 24px;
+}
+
+/* /play has no app header — the language control floats at the top-right of
+   the setup screen, the same corner as the other screens' headers. */
+.langSlot {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
 }
 
 .overlay {

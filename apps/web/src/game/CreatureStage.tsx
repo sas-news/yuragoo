@@ -26,11 +26,14 @@ export interface CreatureStageProps {
   // The pull narrative is over once the outcome lands — hide the corner
   // status line so the "けっかをみる" reopen chip can sit there alone.
   readonly statusHidden?: boolean;
+  // Custom status line (home uses pointer reactions, not choice directions);
+  // falls back to the choice-aware describeCreature copy when omitted.
+  readonly statusText?: string;
 }
 
 export function CreatureStage(props: CreatureStageProps) {
   const { visualState, presentation, initializationDelayMs, forceUnsupported, onReady } = props;
-  const { backgroundAlpha, statusHidden } = props;
+  const { backgroundAlpha, statusHidden, statusText } = props;
   const hostRef = useRef<HTMLElement | null>(null);
   const runtimeRef = useRef<CreatureRuntime | null>(null);
   const visualStateRef = useRef(visualState);
@@ -130,7 +133,7 @@ export function CreatureStage(props: CreatureStageProps) {
           updates only on meaningful changes. role=status announces it. */}
       {statusHidden !== true && (
         <Status
-          text={describeCreature(visualState, presentation, lang)}
+          text={statusText ?? describeCreature(visualState, presentation, lang)}
           className={styles.creatureStatus}
           testId="creature-status"
         />

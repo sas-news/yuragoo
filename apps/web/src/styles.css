@@ -62,6 +62,19 @@ button[aria-pressed="true"] {
     env(safe-area-inset-left);
 }
 
+/* Header right slot: the per-viewer language control sits at the far right
+   of every screen header (home, Discord gate, lobby, play setup). */
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.header-end {
+  margin-left: auto;
+}
+
 .status-strip {
   padding: 8px 16px;
   color: var(--ink-muted);

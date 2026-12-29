@@ -38,6 +38,8 @@ const installFakeSdk = async (page: Page, mode: string): Promise<void> => {
         },
         shareLink: async () => ({ success: true }),
         openInviteDialog: async () => ({}),
+        // The client's UI locale (not navigator's) — read during boot.
+        userSettingsGetLocale: async () => ({ locale: "en-US" }),
       },
       subscribe: (event: string, listener: unknown) => {
         (w.__fakeLog as string[]).push(`subscribe:${event}`);
@@ -89,12 +91,15 @@ test("happy: discord boot runs the ordered auth chain and yields a session", asy
     { timeout: 20_000 },
   );
   const result = (await boot(page)) as {
-    boot: { kind: string; session: { instanceId: string } | null };
+    boot: { kind: string; locale: string | null; session: { instanceId: string } | null };
     error: unknown;
   };
   expect(result.error).toBeNull();
   expect(result.boot.kind).toBe("discord");
   expect(result.boot.session?.instanceId).toBe("inst-1");
+  // userSettingsGetLocale() is what feeds the UI-language hint (the real SDK
+  // has no sdk.userLocale property — the old hint silently never fired).
+  expect(result.boot.locale).toBe("en-US");
   // Zero the gate's run and count only this boot()'s chain.
   expect(
     await page.evaluate(async () => {

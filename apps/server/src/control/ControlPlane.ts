@@ -15,6 +15,7 @@
 // the separate normal-LLM counter.
 import { DurableObject } from "cloudflare:workers";
 import type { ServerBindings } from "../config";
+import * as activity from "./activity";
 import {
   type AggregateTotals,
   type PublicStats,
@@ -83,6 +84,7 @@ const STATEMENTS: readonly string[] = [
     total_messages INTEGER NOT NULL DEFAULT 0,
     total_duration_ms INTEGER NOT NULL DEFAULT 0
   )`,
+  ...activity.ACTIVITY_STATEMENTS,
 ];
 
 export interface ReserveInput {
@@ -111,7 +113,6 @@ export interface DayLedger {
 const TOKEN_MAX = 160;
 const BUDGET_KINDS = ["jev", "generation"] as const;
 type BudgetKind = (typeof BUDGET_KINDS)[number];
-
 export class ControlPlane extends DurableObject<ServerBindings> {
   constructor(ctx: DurableObjectState, env: ServerBindings) {
     super(ctx, env);
@@ -208,6 +209,18 @@ export class ControlPlane extends DurableObject<ServerBindings> {
     return readPublicStats(this.ctx.storage.sql, nowMs);
   }
 
+  // Anonymous Activity counters (numbers only; day-scoped room hashes).
+  recordActivity(input: activity.ActivityInput): MutateResult {
+    if (typeof input?.joinOk !== "boolean" || !Number.isFinite(input.nowMs)) {
+      return { ok: false, reason: "bad-request" };
+    }
+    try {
+      this.ctx.storage.transactionSync(() => activity.recordActivity(this.ctx.storage.sql, input));
+      return { ok: true };
+    } catch {
+      return { ok: false, reason: "bad-request" };
+    }
+  }
   // Internal all-time totals (ops/test read — not the public payload).
   aggregateTotals(): AggregateTotals {
     return readAggregateTotals(this.ctx.storage.sql);

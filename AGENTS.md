@@ -32,3 +32,4 @@ bun run test:e2e       # playwright(自前で wrangler dev + vite preview)
 ## 既知の flake
 
 - `tests/e2e/rooms/multiplayer.spec.ts:100` の resync waitForFunction が環境（高負荷）によって 15s タイムアウトすることがある（CI では通る。回帰と誤認しないこと）
+- `tests/e2e/story/results.spec.ts:59`（`ending-helpers.ts` の `waitTilts`）の「かたより」feed 行待ち 30s が高負荷時にタイムアウトすることがある（2026-10-26 にフルスイートで1回、単独再実行 2/2 pass。評価到達遅延系でコード回帰ではない）

@@ -86,7 +86,15 @@ export const stringField = (
 export const roomStub = (bindings: ServerBindings, roomId: string) => {
   const ns = bindings.GAME_ROOM;
   if (ns === undefined || !ROOM_ID_PATTERN.test(roomId)) return null;
-  return ns.get(ns.idFromString(roomId));
+  // A 64-hex string that this namespace never issued (typo, stale link,
+  // hand-crafted probe) is syntactically valid but resolves to a foreign
+  // DO id: idFromString/get throws "not valid for this namespace". Treat
+  // it as an unknown room (404) instead of leaking an uncaught 500.
+  try {
+    return ns.get(ns.idFromString(roomId));
+  } catch {
+    return null;
+  }
 };
 
 // Origin guard shared by every room-auth route: no ambient credentials

@@ -22,6 +22,46 @@
   color: var(--danger);
 }
 
+/* Discord CTA (2026-11-17): the SAME chamfered plate as the browser action
+   above (.big) — only the fill changes to Discord blurple with a white
+   label, so it reads as a peer action instead of shouting. White on #5865f2
+   is 4.58:1 (WCAG AA). */
+.big.bigDiscord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-block-start: 4px;
+  color: #fff;
+}
+
+.big.bigDiscord::after {
+  background: #5865f2;
+}
+
+.big.bigDiscord:hover::after {
+  background: #4752c4;
+}
+
+.big.bigDiscord:focus-visible {
+  outline-color: #fff;
+}
+
+.discordIcon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Anchor that wears a Button variant (Discord CTA): no underline, pointer. */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 /* Big centered action (はじめる / もう一回): ink ring + teal fill plate. */
 .big {
   position: relative;
@@ -217,7 +257,8 @@
 }
 
 /* Quiet legal footer (release): the same calm text-link idiom as the home
-   statsFoot — muted ink, 13px, underlined. */
+   statsFoot — muted ink, 13px, underlined. The language control lives in
+   the screen headers now, not here. */
 .legalFoot {
   display: flex;
   justify-content: center;
@@ -232,4 +273,48 @@
   color: var(--ink-muted);
   font-size: 13px;
   text-decoration: underline;
+}
+
+/* Language switch: a bordered segmented control with a globe, pinned to the
+   right edge of each screen header — visually a control, never a link.
+   Sharp corners, per the visual contract. */
+.langSwitch {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ink-muted);
+  background: var(--paper-raised);
+}
+
+.langGlobe {
+  width: 14px;
+  height: 14px;
+  align-self: center;
+  margin: 0 7px 0 8px;
+  color: var(--ink-muted);
+  flex: none;
+}
+
+.langButton {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 3px 9px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.langButton + .langButton {
+  border-left: 1.5px solid var(--ink-muted);
+}
+
+.langButton[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }

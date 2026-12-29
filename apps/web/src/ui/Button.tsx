@@ -8,7 +8,7 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 import styles from "./ui.module.css";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  readonly variant?: "plain" | "primary" | "danger" | "big";
+  readonly variant?: "plain" | "primary" | "danger" | "big" | "discord" | "bigDiscord";
   // React 19 ref-as-prop — needed when a parent must restore focus.
   readonly ref?: Ref<HTMLButtonElement>;
 }
@@ -18,7 +18,15 @@ const VARIANT: Record<NonNullable<ButtonProps["variant"]>, string | undefined> =
   primary: styles.primary,
   danger: styles.danger,
   big: styles.big,
+  discord: styles.discord,
+  bigDiscord: `${styles.big} ${styles.bigDiscord}`,
 };
+
+// Links that must look like a Button (e.g. the Discord CTA) share the same
+// variant classes instead of duplicating the chamfer/fill CSS.
+export const buttonVariantClass = (
+  variant: NonNullable<ButtonProps["variant"]>,
+): string | undefined => VARIANT[variant];
 
 export function Button({ variant = "plain", type, className, ...rest }: ButtonProps) {
   const variantClass = VARIANT[variant];

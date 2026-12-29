@@ -10,11 +10,41 @@
   text-align: center;
 }
 
+/* Small caption under the Discord CTA — says HOW to play there, not hype. */
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
 .lead {
   margin: 0;
   max-inline-size: 30em;
   color: var(--ink-muted);
   font-size: 16px;
+}
+
+/* Intro video: collapsed by default — click-to-expand keeps the landing
+   page quiet and avoids loading 2.3MB for people who only want to play. */
+.intro {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.introSummary {
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+.credit {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.credit a {
+  color: var(--ink-muted);
 }
 
 .error {

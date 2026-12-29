@@ -4,10 +4,10 @@
 // key degrades to the Japanese text instead of a missing-key placeholder.
 //
 // Resolution order (first hit wins): ?lang=ja|en (persisted) ->
-// localStorage -> explicit hint (Discord userLocale) -> navigator.languages
+// localStorage -> explicit hint (Discord client locale) -> navigator.languages
 // -> "en" as the public-release fallback. setLocale writes the same key
-// ?lang= does, so a manual switch survives reloads; applyLocaleHint (a
-// boot-time Discord locale) never persists and never stomps an explicit pick.
+// ?lang= does, so a manual switch survives reloads; applyHint (a boot-time
+// Discord client locale) never persists and never stomps an explicit pick.
 import {
   createContext,
   createElement,
@@ -48,7 +48,7 @@ const queryLang = (): Locale | null => {
 };
 
 // True when the user picked a language (?lang= or a previous setLocale) —
-// a later, weaker hint (Discord userLocale) must not stomp their choice.
+// a later, weaker hint (Discord client locale) must not stomp their choice.
 export const hasExplicitLocale = (): boolean => queryLang() !== null || stored() !== null;
 
 export const resolveLocale = (hint?: string | null): Locale => {
@@ -105,8 +105,8 @@ export const tx = translate;
 
 interface I18nControls {
   readonly setLocale: (locale: Locale) => void;
-  // Soft, non-persisted override for a boot-time hint (Discord userLocale) —
-  // no-ops when the user already chose a language explicitly.
+  // Soft, non-persisted override for a boot-time hint (the Discord client
+  // locale) — no-ops when the user already chose a language explicitly.
   readonly applyHint: (raw: string | null | undefined) => void;
 }
 
@@ -117,8 +117,8 @@ const ControlsContext = createContext<I18nControls>({
 });
 
 // App-level owner of the UI locale. hint feeds resolveLocale's third step
-// (below ?lang= and storage); applyHint lets a late-arriving Discord
-// userLocale refine an UNCHOSEN locale after mount.
+// (below ?lang= and storage); applyHint lets a late-arriving Discord client
+// locale refine an UNCHOSEN locale after mount.
 export const I18nRoot = ({
   hint,
   children,
@@ -133,6 +133,17 @@ export const I18nRoot = ({
   const setLocale = useCallback((next: Locale) => {
     persistLocale(next);
     setLocaleState(next);
+    // ?lang= outranks storage on the next resolve — drop it after an explicit
+    // switch (footer toggle) so the choice actually sticks across reloads.
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("lang")) {
+        url.searchParams.delete("lang");
+        window.history.replaceState(null, "", url);
+      }
+    } catch {
+      /* non-browser or blocked history */
+    }
   }, []);
   const applyHint = useCallback((raw: string | null | undefined) => {
     if (hasExplicitLocale()) return;

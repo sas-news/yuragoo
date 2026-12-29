@@ -49,6 +49,12 @@
 .headerButtons {
   display: flex;
   gap: 8px;
+  /* The language control lives here, so at 200% zoom (≈180 CSS px) the
+     cluster must wrap instead of forcing a horizontal scroll. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Two-layer chamfered plate: teal rim under an ivory face, hard shadow. */

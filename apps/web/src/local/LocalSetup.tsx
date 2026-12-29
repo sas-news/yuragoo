@@ -3,6 +3,7 @@
 // outline idiom as the seat chips and the input dock. URL params seed the
 // initial values; this panel only edits them before the first match.
 import { useLocale, useT } from "../i18n";
+import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Button } from "../ui/Button";
 import styles from "./LocalGame.module.css";
 import { localPersona, localScenario } from "./scenario";
@@ -22,6 +23,9 @@ export function LocalSetupPanel(props: LocalSetupProps) {
   const lang = useLocale();
   return (
     <div className={styles.setupWrap}>
+      <div className={styles.langSlot}>
+        <LanguageSwitch />
+      </div>
       <section className={styles.card} data-testid="setup-panel" aria-label={t("ゲームの設定")}>
         <h1 className={styles.title}>ゆらぐー！</h1>
         <p className={styles.scenario}>{localScenario(lang)}</p>

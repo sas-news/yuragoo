@@ -27,9 +27,6 @@ export interface DiscordSdkLike {
   // null inside (G)DM contexts — openInviteDialog throws INVALID_CHANNEL
   // there, so the fallback path checks it before calling.
   readonly guildId?: string | null;
-  // Populated after ready(): the user's Discord client locale ("ja",
-  // "en-US", …) — the app's UI-language hint when nothing was chosen.
-  readonly userLocale?: string;
   ready(): Promise<void>;
   commands: {
     authorize(input: {
@@ -40,6 +37,9 @@ export interface DiscordSdkLike {
       state?: string;
     }): Promise<{ code: string } | null>;
     authenticate(input: { access_token: string }): Promise<unknown>;
+    // The viewer's Discord CLIENT locale (not the OS/browser one) — the UI
+    // language hint. Optional: older clients may not expose the command.
+    userSettingsGetLocale?(): Promise<{ locale?: string }>;
     shareLink(input: {
       message: string;
       custom_id?: string | undefined;

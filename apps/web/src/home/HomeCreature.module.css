@@ -1,0 +1,40 @@
+/* Wrapper lets the stage keep its own sizing while we overlay tap ripples. */
+.wrap {
+  position: relative;
+}
+
+.ripples {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ripple {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2px solid var(--ink-muted);
+  border-radius: 50%;
+  animation: creature-ripple 750ms ease-out forwards;
+}
+
+@keyframes creature-ripple {
+  from {
+    opacity: 0.75;
+    transform: scale(0.35);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple {
+    animation: none;
+    opacity: 0;
+  }
+}

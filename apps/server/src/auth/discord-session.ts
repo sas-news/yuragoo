@@ -12,6 +12,8 @@ import {
   fetchDiscordUser,
   resolveDiscordDeps,
 } from "./discord-membership";
+import { CONTROL_PLANE_NAME } from "../control/ControlPlane";
+import { utcDay } from "../control/budgets";
 import { discordTokenRoute } from "./discord-oauth";
 import { newInviteSecret, sha256B64 } from "./invites";
 import { codeOf, fail, failOn, guardOrigin, readBody, stringField } from "./registry";
@@ -26,6 +28,28 @@ const ACCESS_TOKEN_MAX = 512;
 // is one room. The "discord:" prefix keeps these named ids disjoint from
 // the random hex ids browser rooms get from newUniqueId.
 export const discordRoomName = (instanceId: string): string => `discord:${instanceId}`;
+
+// Anonymous Activity counters (numbers only): every join attempt, success or
+// rejection, so the public stats can show whether organic traffic arrives.
+// The room is a day-scoped hash and only a COUNT is ever exposed. Errors are
+// swallowed — metrics must never fail a join.
+const reportJoin = async (
+  bindings: ServerBindings,
+  joinOk: boolean,
+  roomHash?: string,
+): Promise<void> => {
+  const ns = bindings.CONTROL_PLANE;
+  if (ns === undefined) return;
+  try {
+    await ns.get(ns.idFromName(CONTROL_PLANE_NAME)).recordActivity({
+      joinOk,
+      ...(roomHash === undefined ? {} : { roomHash }),
+      nowMs: Date.now(),
+    });
+  } catch {
+    /* counters are best-effort */
+  }
+};
 
 const discordJoinRoute = (bindings: ServerBindings) => async (c: Context) => {
   const denied = guardOrigin(bindings)(c);
@@ -58,8 +82,10 @@ const discordJoinRoute = (bindings: ServerBindings) => async (c: Context) => {
       platform: DISCORD_PLATFORM,
       nowMs,
     });
+    const roomId = id.toString();
+    await reportJoin(bindings, true, (await sha256B64(`${utcDay(nowMs)}:${roomId}`)).slice(0, 24));
     return c.json({
-      roomId: id.toString(),
+      roomId,
       playerId: joined.playerId,
       sessionToken: joined.sessionToken,
       reconnectToken: joined.reconnectToken,
@@ -67,6 +93,7 @@ const discordJoinRoute = (bindings: ServerBindings) => async (c: Context) => {
       displayName: joined.displayName,
     });
   } catch (e) {
+    await reportJoin(bindings, false);
     return failOn(c, codeOf(e));
   }
 };

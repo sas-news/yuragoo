@@ -43,7 +43,16 @@ test("public stats stay pending under 20 completed games, then publish totals", 
   const dayA = Date.parse("2020-06-01T12:00:00Z");
   const probeA = Date.parse("2020-06-02T00:00:00Z");
   await seed(dayA, 19, "a-19");
-  expect(await controlStub().publicStats({ nowMs: probeA })).toEqual({ status: "pending" });
+  const emptyActivity = (date: string) => ({
+    date,
+    discordJoins: 0,
+    discordJoinFailures: 0,
+    roomsWithJoins: 0,
+  });
+  expect(await controlStub().publicStats({ nowMs: probeA })).toEqual({
+    status: "pending",
+    activity: emptyActivity(utcDay(probeA - 86_400_000)),
+  });
 
   const dayB = Date.parse("2020-06-02T12:00:00Z");
   const probeB = Date.parse("2020-06-03T00:00:00Z");
@@ -54,6 +63,7 @@ test("public stats stay pending under 20 completed games, then publish totals", 
     totalMessages: 80,
     totalDurationMs: 140_000,
     averageDurationMs: 7_000,
+    activity: emptyActivity(utcDay(probeB - 86_400_000)),
   });
 });
 
@@ -112,6 +122,7 @@ test("GET /api/stats returns the numbers-only public payload", async () => {
   expect(res.status).toBe(200);
   const body = (await res.json()) as Record<string, unknown>;
   expect(Object.keys(body).sort()).toEqual([
+    "activity",
     "averageDurationMs",
     "completedGames",
     "status",

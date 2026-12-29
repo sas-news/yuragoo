@@ -11,7 +11,7 @@ import { usePipMode } from "../platform/use-pip-mode";
 import { LegalFoot } from "../ui/LegalLinks";
 import { useVisualViewportHeight } from "../ui/useVisualViewport";
 import { Lobby } from "./Lobby";
-import { serverErrorText } from "./lobby-errors";
+import { joinErrorText, serverErrorText } from "./lobby-errors";
 import { NamePanel } from "./NamePanel";
 import { PipLobby } from "./PipLobby";
 import { RoomGame } from "./RoomGame";
@@ -136,12 +136,12 @@ export default function RoomPage() {
       } catch (error) {
         failStage(
           t("へやに入れませんでした（{detail}）", {
-            detail: error instanceof Error ? error.message : "error",
+            detail: error instanceof Error ? joinErrorText(error.message, lang) : "error",
           }),
         );
       }
     },
-    [connect, roomId, t, failStage],
+    [connect, roomId, t, lang, failStage],
   );
 
   // Boot once: stored session wins, then the invite fragment (auto-join

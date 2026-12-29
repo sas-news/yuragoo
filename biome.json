@@ -11,7 +11,8 @@
       "!**/bun.lock",
       "!**/test-results",
       "!**/artifacts",
-      "!**/.wrangler"
+      "!**/.wrangler",
+      "!**/tmp"
     ]
   },
   "formatter": {

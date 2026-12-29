@@ -10,6 +10,7 @@
 // aggregation updates on UTC-day boundary covering days before today"),
 // and stay "pending" until the published totals cover >= 20 completed
 // games — the contract's small-numbers privacy guard.
+import { type DayActivity, readActivityDay } from "./activity";
 import { expireReceipts, findReceipt, insertReceipt, RECEIPT_DEDUPE_MS } from "./receipts";
 import { utcDay } from "./budgets";
 
@@ -34,14 +35,19 @@ export type SubmitAggregateResult =
   | { readonly ok: true; readonly dedupe: boolean }
   | { readonly ok: false; readonly reason: string };
 
+// `activity` is yesterday's anonymous Discord Activity counters (see
+// ./activity). It is numbers-only and deliberately NOT gated by the 20-game
+// rule: join counts cannot identify a person or a room, and the whole point
+// is to see whether organic traffic is arriving.
 export type PublicStats =
-  | { readonly status: "pending" }
+  | { readonly status: "pending"; readonly activity: DayActivity }
   | {
       readonly status: "ok";
       readonly completedGames: number;
       readonly totalMessages: number;
       readonly totalDurationMs: number;
       readonly averageDurationMs: number;
+      readonly activity: DayActivity;
     };
 
 const isNonNegInt = (n: number): boolean => Number.isSafeInteger(n) && n >= 0;
@@ -136,12 +142,14 @@ export const readPublicStats = (sql: SqlStorage, nowMs: number): PublicStats => 
   const games = row?.g ?? 0;
   const messages = row?.m ?? 0;
   const duration = row?.d ?? 0;
-  if (games < PUBLIC_MIN_GAMES) return { status: "pending" };
+  const activity = readActivityDay(sql, utcDay(nowMs - 86_400_000));
+  if (games < PUBLIC_MIN_GAMES) return { status: "pending", activity };
   return {
     status: "ok",
     completedGames: games,
     totalMessages: messages,
     totalDurationMs: duration,
     averageDurationMs: Math.round(duration / games),
+    activity,
   };
 };

@@ -1,9 +1,7 @@
-// The shared pre-game lobby (Task 24): scenario + per-seat choice drafts
-// editable by the host only, the public roster/assignment, ready toggles
-// and the host's gated start button. Draft-merge rule (also enforced by
-// the server via expectedLobbyRevision): a focused/dirty field is NEVER
-// overwritten by an incoming lobbyChanged — dirty fields keep the local
-// text and show 他の変更あり until the server echoes the value back.
+// The shared pre-game lobby (Task 24): host-editable scenario + choice
+// drafts, roster/assignment, ready toggles and the gated start button.
+// Draft-merge rule (server-checked via expectedLobbyRevision): a focused/
+// dirty field is never overwritten by lobbyChanged until the echo arrives.
 import { useEffect, useState } from "react";
 import type { LobbySettings } from "@yuragoo/protocol";
 import { useLocale, useT } from "../i18n";
@@ -12,6 +10,7 @@ import { Dialog } from "../ui/Dialog";
 import { ChoiceEditor } from "./ChoiceEditor";
 import { GameSettings } from "./GameSettings";
 import { GenerationControls } from "./GenerationControls";
+import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { InviteButton } from "./InviteButton";
 import { commandErrorText, serverErrorText } from "./lobby-errors";
 import { startGateReason } from "./lobby-gate";
@@ -140,6 +139,7 @@ export function Lobby({
           <button type="button" onClick={() => setConfirmLeave(true)}>
             {t("へやを出る")}
           </button>
+          <LanguageSwitch />
         </div>
       </header>
 

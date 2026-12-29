@@ -11,6 +11,7 @@ import type { ClassifiedError, DiscordSession } from "@yuragoo/platform";
 import { useI18nControls, useT } from "../i18n";
 import { apiOrigin, saveSession } from "../lobby/room-session";
 import { Button } from "../ui/Button";
+import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { bootPlatform, platformErrorText } from "./bootstrap";
 
 export interface DiscordGateProps {
@@ -61,9 +62,11 @@ export function DiscordGate({ clientId }: DiscordGateProps) {
     void (async () => {
       const { boot, error: bootError } = await bootPlatform(clientId);
       if (cancelled) return;
-      // The SDK knows the client's UI locale once ready() has run — a soft
-      // hint only, never stomping ?lang=/storage.
-      applyHint(boot.sdk?.userLocale);
+      // The client's own UI locale (not the OS/browser one, which is what
+      // navigator gives us inside the iframe) — a soft hint only, never
+      // stomping ?lang=/storage. bootstrap asks userSettingsGetLocale()
+      // during the boot chain; null on older clients.
+      applyHint(boot.locale);
       if (bootError !== null || boot.session === null) {
         setError(bootError ?? { kind: "unavailable", retryable: false });
         return;
@@ -106,8 +109,11 @@ export function DiscordGate({ clientId }: DiscordGateProps) {
   }
   return (
     <main className="app-shell" data-testid="discord-gate">
-      <header className="status-strip">
+      <header className="status-strip header-row">
         <h1>ゆらぐー！</h1>
+        <span className="header-end">
+          <LanguageSwitch />
+        </span>
       </header>
       {error === null ? (
         <p className="status-strip" data-testid="discord-booting">

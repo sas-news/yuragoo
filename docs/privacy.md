@@ -68,6 +68,18 @@ ControlPlane へ server-only 送信される。receiptId は room/player/game
 表示名・ID・本文・自由選択肢名・個別勝者・ルーム別統計は公開しない。
 アプリ内では「とうけい」リンクの小さなダイアログが同じ値を読むだけ。
 
+## アクセス集計（匿名・日次）
+
+`GET /api/stats` の `activity` は**前日（UTC）**の次の数値だけ:
+
+- `discordJoins` / `discordJoinFailures` / `roomsWithJoins`（Discord Activity の入室）
+
+Discord Activity の join 試行時に ControlPlane へ server-only で加算する
+（`apps/server/src/auth/discord-session.ts` → `control/activity.ts`）。
+部屋は `sha256(UTC日 + roomId)` の先頭24文字で数え、日をまたいで同一部屋を
+紐付けられない。行は30日で削除。ユーザーID・表示名・本文・個別ルームは保存も公開もしない。
+公開は前日分のみ（当日分は内部カウンタのみで、`/api/stats` には出ない）。
+
 ## ops ログ（構造化・数値のみ）
 
 サーバーの ops ログは `apps/server/src/observability.ts` の `logEvent`

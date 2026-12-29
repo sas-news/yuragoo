@@ -87,4 +87,11 @@ export const EN_LOBBY: Readonly<Record<string, string>> = {
   "招待画面をひらいています…": "Opening the invite dialog…",
   "DM/グループ通話では招待を作れません — サーバーのボイスチャンネルで開いてください":
     "Can't create an invite in a DM/group call — open it in a server voice channel",
+  // Join-entry failures (TEXT map in lobby-errors.ts, not t() call sites).
+  "このへやは もう ありません（リンクが古いかもしれません）":
+    "This room no longer exists (the link may be old).",
+  "招待リンクが ただしくありません": "This invite link isn't valid.",
+  "この開き方では 入れません": "Open the invite link directly to join.",
+  "へやが みつかりません": "Room not found.",
+  "サーバーで エラーが おきました": "Something went wrong on the server.",
 };

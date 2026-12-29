@@ -39,6 +39,13 @@ const TEXT: Readonly<Record<string, string>> = {
   "rate-limited": "送信が多すぎます — 少し待ってください",
   "idempotency-conflict": "同じ操作が重複して送信されました",
   internal: "内部エラーが発生しました",
+  // Join-entry failures (the invite link is the public doorway for Discover):
+  // explain what the visitor can do instead of echoing a server code.
+  "unknown-room": "このへやは もう ありません（リンクが古いかもしれません）",
+  "bad-invite": "招待リンクが ただしくありません",
+  "forbidden-origin": "この開き方では 入れません",
+  "http-404": "へやが みつかりません",
+  "http-500": "サーバーで エラーが おきました",
 };
 
 // e.message is "<code>: <message>" for command rejections; anything
@@ -61,4 +68,12 @@ export const serverErrorText = (
 ): string => {
   const mapped = TEXT[payload.code];
   return mapped === undefined ? `${payload.message}（${payload.code}）` : tx(lang, mapped);
+};
+
+// Bare-code failures (the join route answers `{ error: "unknown-room" }`, so
+// the client only has the code, not a "code: message" pair). Map it like
+// every other rejection; a genuinely unknown code stays visible for triage.
+export const joinErrorText = (code: string, lang: Locale = "ja"): string => {
+  const mapped = TEXT[code];
+  return mapped === undefined ? code : tx(lang, mapped);
 };

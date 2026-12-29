@@ -9,6 +9,7 @@ import {
   classifyDiscordError,
   discordErrorCopy,
   establishDiscordSession,
+  readUserLocale,
   type ClassifiedError,
   type DiscordSdkLike,
   type DiscordSession,
@@ -57,11 +58,12 @@ const realSdkFactory: SdkFactory = async (clientId) => {
 export const discordClientId = (): string =>
   import.meta.env.VITE_DISCORD_CLIENT_ID ?? (import.meta.env.MODE === "e2e" ? "e2e-client" : "");
 
-// The gate navigates with location.assign — a fresh page means a fresh
-// SDK bridge. ONE module-level memo is shared by bootPlatform AND the
-// lobby's share button: a second DiscordSDK instance would post commands
-// on a bridge that never ran ready()/authenticate(), which is exactly why
-// the invite modal used to error every time.
+// The gate hands off with history.pushState (a full navigation rewrites
+// document.referrer and breaks the RPC bridge — Task 47e), so the page and
+// this module lifetime survive the gate. ONE module-level memo is shared by
+// bootPlatform AND the lobby's share button: a second DiscordSDK instance
+// would post commands on a bridge that never ran ready()/authenticate(),
+// which is exactly why the invite modal used to error every time.
 let sdkPromise: Promise<DiscordSdkLike> | null = null;
 export const getDiscordSdk = (clientId: string): Promise<DiscordSdkLike> => {
   sdkPromise ??= (window.__yuragooSdkFactory ?? realSdkFactory)(clientId);
@@ -73,6 +75,9 @@ export interface PlatformBoot {
   readonly adapter: PlatformAdapter;
   readonly sdk: DiscordSdkLike | null;
   readonly session: DiscordSession | null;
+  // Discord client locale (null on the browser / older clients) — the UI
+  // language hint the gate hands to i18n's applyHint.
+  readonly locale: string | null;
 }
 
 export interface BootResult {
@@ -112,12 +117,12 @@ export const bootPlatform = async (
   const kind = platformKind();
   const adapter = platformAdapter();
   if (kind === "browser") {
-    return { boot: { kind, adapter, sdk: null, session: null }, error: null };
+    return { boot: { kind, adapter, sdk: null, session: null, locale: null }, error: null };
   }
   if (clientId === "") {
     // No application id configured — the Activity can never authorize.
     return {
-      boot: { kind, adapter, sdk: null, session: null },
+      boot: { kind, adapter, sdk: null, session: null, locale: null },
       error: { kind: "unavailable", retryable: false },
     };
   }
@@ -137,10 +142,13 @@ export const bootPlatform = async (
       ...(onStage === undefined ? {} : { stage: onStage }),
       deadlineMs: 30_000,
     });
-    return { boot: { kind, adapter, sdk, session }, error: null };
+    // readUserLocale is optional + deadline-bounded, so a slow/old client
+    // never delays the join; the gate applies the hint once it lands.
+    const locale = await readUserLocale(sdk);
+    return { boot: { kind, adapter, sdk, session, locale }, error: null };
   } catch (error) {
     return {
-      boot: { kind, adapter, sdk: null, session: null },
+      boot: { kind, adapter, sdk: null, session: null, locale: null },
       error: classifyDiscordError(error),
     };
   }

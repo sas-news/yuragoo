@@ -31,3 +31,6 @@ artifacts/*
 docs/brand/raw-video/
 docs/brand/src/captures/*-raw.png
 docs/brand/src/captures/*.rgb
+
+# support-server bot token (docs/discover/support-server.md)
+.discord-bot-token

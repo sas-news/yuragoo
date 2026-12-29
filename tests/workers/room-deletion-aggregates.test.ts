@@ -67,8 +67,15 @@ test("happy: two completed games submit aggregates once each; public stats publi
   // The room games landed on utcDay(clock.now); probe at that day's start
   // so they (and the dedupe replay below) stay out of the public window.
   const boundaryMs = Date.parse(`${utcDay(clock.now)}T00:00:00Z`);
+  const emptyActivity = {
+    date: utcDay(boundaryMs - 86_400_000),
+    discordJoins: 0,
+    discordJoinFailures: 0,
+    roomsWithJoins: 0,
+  };
   expect(await controlStub().publicStats({ nowMs: boundaryMs })).toEqual({
     status: "pending",
+    activity: emptyActivity,
   });
 
   // The same receiptId inside 24h counts once, never twice.
@@ -102,6 +109,7 @@ test("happy: two completed games submit aggregates once each; public stats publi
     totalMessages: 60,
     totalDurationMs: 2_000,
     averageDurationMs: 100,
+    activity: emptyActivity,
   });
 
   // GET /api/stats serves the same numbers-only public shape — pending or
