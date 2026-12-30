@@ -3,6 +3,7 @@ import { createAuthApp } from "./auth/browser";
 import type { ServerBindings } from "./config";
 import { parseServerMode } from "./config";
 import { createApp } from "./dev-gateway";
+import { serveMedia } from "./media-range";
 
 // Named exports so the wrangler durable_objects bindings find the classes.
 export { GameRoom } from "./rooms/GameRoom";
@@ -19,6 +20,9 @@ export default {
     env: ServerBindings,
     ctx: ExecutionContext,
   ): Promise<Response> | Response {
+    if (env?.ASSETS !== undefined && new URL(request.url).pathname.startsWith("/intro/")) {
+      return serveMedia(request, env.ASSETS);
+    }
     const mode = parseServerMode(env?.APP_ENV);
     if (cached === null || cached.mode !== mode) {
       const app = new Hono();

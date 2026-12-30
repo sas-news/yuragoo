@@ -67,6 +67,14 @@ const get = async (path) => {
   check("privacy contact section exists", privacy.text.includes("GitHub の Issues"));
   const terms = await get("/terms/");
   check("terms page has the 13+ clause", terms.text.includes("13歳以上"));
+  const part = await fetch(new URL("/intro/yuragoo.mp4", BASE), {
+    headers: { range: "bytes=1000-1999" },
+  });
+  check(
+    "intro video can seek (206 partial)",
+    part.status === 206 && (await part.arrayBuffer()).byteLength === 1000,
+    `status=${part.status}`,
+  );
   check("icon + ogp are served", (await get("/icon.svg")).status === 200);
   const og = await get("/og.png");
   check("og.png is a 1200x630 PNG", og.status === 200 && og.type.includes("image/png"));

@@ -1,9 +1,12 @@
 // Server binding parsing. Secrets never appear in thrown messages or logs.
+import type { AssetFetcher } from "./media-range";
 import type { WorkersAiRun } from "@yuragoo/ai";
 import type { ControlPlane } from "./control/ControlPlane";
 import type { GameRoom } from "./rooms/GameRoom";
 
 export interface ServerBindings {
+  // The built web app (deployed envs only).
+  ASSETS?: AssetFetcher;
   APP_ENV?: string;
   JEV_API_KEY?: string;
   JEV_DAILY_ATTEMPT_CAP?: string;

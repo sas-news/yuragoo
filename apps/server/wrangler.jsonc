@@ -56,7 +56,7 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "single-page-application",
-        "run_worker_first": ["/api/*"]
+        "run_worker_first": ["/api/*", "/intro/*"]
       }
     },
     "staging": {
@@ -86,7 +86,7 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "single-page-application",
-        "run_worker_first": ["/api/*"]
+        "run_worker_first": ["/api/*", "/intro/*"]
       }
     },
     // e2e-local: lets proxy.spec boot an assets-enabled worker without
@@ -107,7 +107,7 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "single-page-application",
-        "run_worker_first": ["/api/*"]
+        "run_worker_first": ["/api/*", "/intro/*"]
       }
     }
   },
