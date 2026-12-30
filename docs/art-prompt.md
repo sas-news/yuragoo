@@ -1,8 +1,7 @@
 # アート生成プロンプト（本番用アイコン/OGP の依頼文）
 
-現在配信中の `apps/web/public/icon.svg`・`og.png`・`docs/brand/*` は
-`/dev/creature` の実レンダラーを `docs/brand/src/capture-creature.mjs` で
-キャプチャしたものを合成している（顔・伸び方はゲーム本編と同一）。
+現在配信中の `apps/web/public/icon-512.png`・`og.png`・`docs/brand/*` は、紹介動画と
+同じ3Dシーンから書き出したもの（2026-12-30 から。顔の寸法はゲーム本編と同一）。
 さらに本番品質の画像を外部の画像生成やイラストレーターに依頼する場合の指示書。
 制作後は `icon-512.png` / `apple-touch-icon.png` / `og.png` を差し替えるだけでよい。
 

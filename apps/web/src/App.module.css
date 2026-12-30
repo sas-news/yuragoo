@@ -30,7 +30,7 @@
 }
 
 /* Intro video: collapsed by default — click-to-expand keeps the landing
-   page quiet and avoids loading 2.3MB for people who only want to play. */
+   page quiet and avoids loading the video for people who only want to play. */
 .intro {
   margin-top: 6px;
   color: var(--ink-muted);
@@ -41,15 +41,6 @@
   cursor: pointer;
   text-decoration: underline;
   font-size: 13px;
-}
-
-.credit {
-  margin: 6px 0 0;
-  font-size: 12px;
-}
-
-.credit a {
-  color: var(--ink-muted);
 }
 
 .error {

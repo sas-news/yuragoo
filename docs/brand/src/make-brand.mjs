@@ -1,3 +1,5 @@
+// RETIRED 2026-12-30: og.png, the icons and docs/brand/*.png now come from the
+// 3D promo scene. Running this would overwrite them with the old flat look.
 // Brand asset generator: composites captures of the REAL creature renderer
 // (docs/brand/src/captures/*.png — run capture-creature.mjs first, needs the
 // e2e build served on :4180) into SVG sources + rasterized PNGs for BOTH the

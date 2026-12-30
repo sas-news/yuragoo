@@ -71,9 +71,10 @@ const get = async (path) => {
   const og = await get("/og.png");
   check("og.png is a 1200x630 PNG", og.status === 200 && og.type.includes("image/png"));
   for (const [asset, type] of [
-    ["/intro/fablessbridge.mp4", "video/mp4"],
-    ["/intro/fablessbridge-poster.jpg", "image/jpeg"],
-    ["/intro/fablessbridge.ja.vtt", "text/vtt"],
+    ["/intro/yuragoo.mp4", "video/mp4"],
+    ["/intro/yuragoo-poster.jpg", "image/jpeg"],
+    ["/intro/yuragoo.ja.vtt", "text/vtt"],
+    ["/intro/yuragoo.en.vtt", "text/vtt"],
   ]) {
     const res = await get(asset);
     check(`intro asset ${asset}`, res.status === 200 && res.type.includes(type), res.type);

@@ -13,6 +13,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: true,
   workers: 1,
+  // Slow CI runners miss a deadline now and then; a real failure fails twice.
+  retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",

@@ -68,22 +68,12 @@ export function App() {
         </LinkButton>
         <p className={styles.hint}>{t("アプリを追加して、ボイスチャンネルから起動します")}</p>
         <details className={styles.intro}>
-          <summary className={styles.introSummary}>{t("紹介動画を見る（30秒）")}</summary>
+          <summary className={styles.introSummary}>{t("紹介動画を見る（56秒）")}</summary>
           <IntroVideo
-            src="/intro/fablessbridge.mp4"
-            poster="/intro/fablessbridge-poster.jpg"
-            captions="/intro/fablessbridge.ja.vtt"
+            src="/intro/yuragoo.mp4"
+            poster="/intro/yuragoo-poster.jpg"
             label={t("紹介動画")}
           />
-          <p className={styles.credit}>
-            <a
-              href="https://x.com/FablessBridge/status/2120854923957129459"
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {t("動画: FablessBridge さん（X）")}
-            </a>
-          </p>
         </details>
         {error !== null && (
           <p className={styles.error} role="alert">

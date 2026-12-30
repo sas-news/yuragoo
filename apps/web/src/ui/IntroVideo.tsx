@@ -1,16 +1,15 @@
-// Custom video player for the FablessBridge intro (2026-11-17). The browser's
+// Custom video player for the intro on the home page. The browser's
 // native control chrome clashes with the paper-theatre look, so the video is
 // rendered without `controls`: a tap-to-play poster overlay, then a slim ink
-// control bar (play/pause, time, seek, mute, fullscreen). Captions are a
-// default <track>, so they still render while playing.
+// control bar (play/pause, time, seek, mute, fullscreen). The film's words
+// are Japanese and already on screen, so subtitles show for English only.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useT } from "../i18n";
+import { useLocale, useT } from "../i18n";
 import styles from "./IntroVideo.module.css";
 
 export interface IntroVideoProps {
   readonly src: string;
   readonly poster: string;
-  readonly captions: string;
   readonly label: string;
 }
 
@@ -69,6 +68,7 @@ const FullscreenIcon = () => (
 
 export function IntroVideo(props: IntroVideoProps) {
   const t = useT();
+  const locale = useLocale();
   const playerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -161,7 +161,14 @@ export function IntroVideo(props: IntroVideoProps) {
           onClick={toggle}
         >
           <source src={props.src} type="video/mp4" />
-          <track kind="captions" src={props.captions} srcLang="ja" label="日本語" default />
+          <track kind="captions" src="/intro/yuragoo.ja.vtt" srcLang="ja" label="日本語" />
+          <track
+            kind="subtitles"
+            src="/intro/yuragoo.en.vtt"
+            srcLang="en"
+            label="English"
+            default={locale === "en"}
+          />
         </video>
         {!playing && (
           <button

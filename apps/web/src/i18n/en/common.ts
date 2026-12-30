@@ -103,7 +103,7 @@ export const EN_COMMON: Readonly<Record<string, string>> = {
   Discordで遊ぶ: "Play on Discord",
   "アプリを追加して、ボイスチャンネルから起動します":
     "Add the app, then launch it from a voice channel.",
-  "紹介動画を見る（30秒）": "Watch the intro (30s)",
+  "紹介動画を見る（56秒）": "Watch the intro (56s)",
   再生: "Play",
   一時停止: "Pause",
   もう一度再生: "Replay",
@@ -115,7 +115,6 @@ export const EN_COMMON: Readonly<Record<string, string>> = {
   "ちょっと うれしそう": "A little happy",
   "ゆらゆら している": "Wobbling gently",
   紹介動画: "Intro video",
-  "動画: FablessBridge さん（X）": "Video: FablessBridge on X",
   へや: "Room",
   プライバシー: "Privacy",
   利用規約: "Terms",
